@@ -77,7 +77,7 @@ func (r *branchEnvsResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			"rule": schema.ListNestedBlock{
 				Validators: []validator.List{listvalidator.SizeAtMost(10)},
 				NestedObject: schema.NestedBlockObject{Attributes: map[string]schema.Attribute{
-					"id":            schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
+					"id":            schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown()}},
 					"repo":          schema.StringAttribute{Required: true, MarkdownDescription: "`github:<repository id>` of a repository the project's services are built from.", Validators: []validator.String{stringvalidator.RegexMatches(regexpMust(`^github:[0-9]{1,20}$`), "github:<repository id>")}},
 					"include":       schema.ListAttribute{Required: true, ElementType: types.StringType, Validators: globs},
 					"exclude":       schema.ListAttribute{Optional: true, ElementType: types.StringType},

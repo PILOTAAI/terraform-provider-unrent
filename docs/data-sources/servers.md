@@ -27,7 +27,7 @@ output "connected" {
 
 ### Read-Only
 
-- `servers` (Attributes) 
+- `servers` (Attributes)
   - `servers.arch` 
   - `servers.connected` 
   - `servers.id` 
@@ -35,4 +35,3 @@ output "connected" {
   - `servers.name` 
   - `servers.os` 
   - `servers.version` 
-

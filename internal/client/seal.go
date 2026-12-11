@@ -2,6 +2,7 @@ package client
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"regexp"
@@ -38,4 +39,44 @@ func Seal(recipient, value string) (string, error) {
 		return "", err
 	}
 	return buf.String(), nil
+}
+
+// Binding is what a value sealed to a server's or an environment's key is for (security NV-28, F-09): the agent opens
+// it only for this organisation, environment ("" for a server- or org-wide purpose), kind and, for fixed names, name,
+// and a credential only for its host. The kinds are packages/schemas/secrets/sealed-purposes.json in the Unrent
+// repository (the agent's secrets.Bind).
+type Binding struct {
+	Org  string
+	Env  string
+	Kind string
+	Name string
+	Host string
+	User string
+}
+
+type envelope struct {
+	Format string `json:"unrent"`
+	Org    string `json:"org"`
+	Env    string `json:"env"`
+	Kind   string `json:"kind"`
+	Name   string `json:"name"`
+	Host   string `json:"host,omitempty"`
+	User   string `json:"user,omitempty"`
+	Value  string `json:"value"`
+}
+
+// SealBound seals value for b to a server's public age recipient, as the console does.
+func SealBound(recipient string, b Binding, value string) (string, error) {
+	if b.Org == "" || b.Kind == "" || b.Name == "" {
+		return "", fmt.Errorf("a sealed value names its organisation, kind and name")
+	}
+	e := envelope{Format: "unrent.seal/v1", Org: b.Org, Env: b.Env, Kind: b.Kind, Name: b.Name, Host: b.Host, Value: value}
+	if b.Host != "" {
+		e.User = b.User
+	}
+	plain, err := json.Marshal(e)
+	if err != nil {
+		return "", err
+	}
+	return Seal(recipient, string(plain))
 }

@@ -32,7 +32,21 @@ var (
 	variableRe  = regexp.MustCompile(`^[A-Z_][A-Z0-9_]{0,127}$`)
 	cronExprRe  = regexp.MustCompile(`^\S+( \S+){4}$`)
 	channelIDRe = regexp.MustCompile(`^chn_[0-9a-f]{20}$`)
+	// P22 A6: a sandbox id, a catalog template's id and a catalog category (routes-sandboxes.ts SBX, routes.ts).
+	sandboxRe  = regexp.MustCompile(`^sbx_[0-9a-f]{20}$`)
+	catalogRe  = regexp.MustCompile(`^[a-z][a-z0-9-]{1,30}$`)
+	categoryRe = regexp.MustCompile(`^[a-z]{3,20}$`)
 )
+
+func sandboxValidator() validator.String {
+	return stringvalidator.RegexMatches(sandboxRe, "a sandbox id (sbx_…, see the unrent_sandboxes data source)")
+}
+func catalogValidator() validator.String {
+	return stringvalidator.RegexMatches(catalogRe, "a template id from the catalog (e.g. umami, see the unrent_templates data source)")
+}
+func categoryValidator() validator.String {
+	return stringvalidator.RegexMatches(categoryRe, "a catalog category: 3–20 lower-case letters (e.g. analytics)")
+}
 
 func envValidator() validator.String {
 	return stringvalidator.RegexMatches(envRe, "2–31 lower-case letters, digits or hyphens, starting with a letter (e.g. production)")
@@ -82,6 +96,18 @@ func fail(diags *diag.Diagnostics, summary string, err error) {
 	var ae *client.ApprovalError
 	if errors.As(err, &ae) {
 		diags.AddError("Approval required: "+summary, ae.Error())
+		return
+	}
+	// P22 A5: a field an unrent.toml sets is the file's: say whose and what to do, not "409 managed_by_file".
+	var fe *client.Error
+	if errors.As(err, &fe) && fe.File != nil {
+		diags.AddError("Set by unrent.toml: "+summary, fileOwnedDetail(fe.File))
+		return
+	}
+	// docs/agent-keys.md §8.1: a key no server vouched for (agent_trust.go); the detail says what to check.
+	var sr *sealRefusal
+	if errors.As(err, &sr) {
+		diags.AddError(summary+": the key to seal to is not verified", sr.Error())
 		return
 	}
 	diags.AddError(summary, err.Error())

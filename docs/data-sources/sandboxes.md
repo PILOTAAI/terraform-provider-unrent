@@ -33,7 +33,7 @@ output "sandbox_servers_without_room" {
 
 ### Read-Only
 
-- `sandboxes` (Attributes) 
+- `sandboxes` (Attributes)
   - `sandboxes.client` The app or token that created it.
   - `sandboxes.environment` 
   - `sandboxes.expires_at` When it is torn down (RFC 3339).
@@ -45,7 +45,7 @@ output "sandbox_servers_without_room" {
   - `sandboxes.state` `preparing` (its database is being copied) or `open`.
   - `sandboxes.status` `preparing`, `deploying`, `live` or `failed`.
   - `sandboxes.task` 
-- `servers` (Attributes) 
+- `servers` (Attributes)
   - `servers.budget_mb` Half its memory; null until it reported its memory.
   - `servers.free_mb` 
   - `servers.id` 
@@ -53,4 +53,3 @@ output "sandbox_servers_without_room" {
   - `servers.open` 
   - `servers.planned_mb` 
   - `servers.problem` Why it takes no new sandbox (it runs production, or it is gone); null when it does.
-

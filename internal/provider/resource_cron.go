@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -30,6 +31,7 @@ type cronModel struct {
 	Schedule    types.String `tfsdk:"schedule"`
 	Command     types.List   `tfsdk:"command"`
 	TimeoutS    types.Int64  `tfsdk:"timeout_s"`
+	Timezone    types.String `tfsdk:"timezone"`
 	State       types.String `tfsdk:"state"`
 }
 
@@ -38,6 +40,7 @@ type cronAPI struct {
 	Schedule string   `json:"schedule"`
 	Argv     []string `json:"argv"`
 	TimeoutS int64    `json:"timeout_s"`
+	Timezone string   `json:"timezone"`
 	State    string   `json:"state"`
 }
 
@@ -48,19 +51,23 @@ func (r *cronResource) Metadata(_ context.Context, req resource.MetadataRequest,
 func (r *cronResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	replace := []planmodifier.String{stringplanmodifier.RequiresReplace()}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "A schedule: `command` runs in a new container of the service's image, on its server, at `schedule` (UTC). The provider waits for the server to confirm each change.",
+		MarkdownDescription: "A schedule: `command` runs in a new container of the service's image, on its server, at `schedule` (in `timezone`, UTC by default). The provider waits for the server to confirm each change.",
 		Attributes: map[string]schema.Attribute{
 			"id":          schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 			"environment": schema.StringAttribute{Required: true, PlanModifiers: replace, Validators: []validator.String{envValidator()}},
 			"service":     schema.StringAttribute{Required: true, PlanModifiers: replace, Validators: []validator.String{nameValidator()}},
 			"name":        schema.StringAttribute{Required: true, PlanModifiers: replace, Validators: []validator.String{stringvalidator.RegexMatches(cronRe, "lower-case letters, digits and hyphens")}},
-			"schedule":    schema.StringAttribute{Required: true, MarkdownDescription: "A 5-field cron expression in UTC, e.g. `0 3 * * *`.", Validators: []validator.String{stringvalidator.RegexMatches(cronExprRe, "5 fields, e.g. 0 3 * * *")}},
+			"schedule":    schema.StringAttribute{Required: true, MarkdownDescription: "A 5-field cron expression, e.g. `0 3 * * *`, in `timezone` (UTC by default).", Validators: []validator.String{stringvalidator.RegexMatches(cronExprRe, "5 fields, e.g. 0 3 * * *")}},
 			"command": schema.ListAttribute{
 				Required: true, ElementType: types.StringType, MarkdownDescription: "The argv (no shell): e.g. `[\"node\", \"cleanup.js\"]`.",
 				Validators: []validator.List{listvalidator.SizeBetween(1, 32), listvalidator.ValueStringsAre(stringvalidator.LengthBetween(0, 4096))},
 			},
 			"timeout_s": schema.Int64Attribute{Optional: true, Computed: true, Default: int64default.StaticInt64(3600), Validators: []validator.Int64{int64validator.Between(10, 86400)}},
-			"state":     schema.StringAttribute{Computed: true},
+			"timezone": schema.StringAttribute{
+				Optional: true, Computed: true, Default: stringdefault.StaticString("UTC"), Validators: []validator.String{stringvalidator.RegexMatches(cronZoneRe, "an IANA time zone such as Europe/Berlin, or UTC")},
+				MarkdownDescription: "The IANA time zone `schedule` is read in (default `UTC`). Daylight saving: a local time that does not exist does not run (recorded as skipped), one that exists twice runs once; an hour field of `*` follows real time.",
+			},
+			"state": schema.StringAttribute{Computed: true},
 		},
 	}
 }
@@ -90,6 +97,11 @@ func (r *cronResource) set(ctx context.Context, m *cronModel, c *cronAPI) {
 	cmd, _ := types.ListValueFrom(ctx, types.StringType, c.Argv)
 	m.Command = cmd
 	m.TimeoutS = types.Int64Value(c.TimeoutS)
+	zone := c.Timezone
+	if zone == "" {
+		zone = "UTC" // an API before time zones
+	}
+	m.Timezone = types.StringValue(zone)
 	m.State = types.StringValue(c.State)
 }
 
@@ -101,7 +113,7 @@ func (r *cronResource) put(ctx context.Context, m *cronModel) error {
 	var out struct {
 		JobID string `json:"job_id"`
 	}
-	appr, err := r.c.Do(ctx, client.OpPutCron, r.params(m), map[string]any{"schedule": m.Schedule.ValueString(), "argv": argv, "timeout_s": m.TimeoutS.ValueInt64()}, &out)
+	appr, err := r.c.Do(ctx, client.OpPutCron, r.params(m), cronBody(m, argv), &out)
 	if err != nil {
 		return err
 	}

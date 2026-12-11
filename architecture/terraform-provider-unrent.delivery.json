@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "6b41fa42-b9fe-4844-9f4c-b60cf1da7045",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/clever/Desktop/unrent/.archify/architecture-terraform-provider-unrent-20261123-120000/candidate.json",
+  "output": "/Users/clever/Desktop/unrent/terraform-provider-unrent/architecture/terraform-provider-unrent.html",
+  "specification": {
+    "sha256": "075f9939c9332e38de1ad6d9d16f4c0d5d9853d69ce8222831f5affdddf03116",
+    "bytes": 8918
+  },
+  "artifact": {
+    "sha256": "f06644119f35736063d7ae30a6170b364e99fbd68652210b933e4ac3e77878a3",
+    "bytes": 963110
+  }
+}

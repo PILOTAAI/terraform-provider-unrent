@@ -7,224 +7,1224 @@ const APIVersion = "1.0.0"
 
 // Operations of the Unrent API (https://api.unrent.dev/v1), by operationId.
 var (
-	OpAddDomain                 = Operation{ID: "addDomain", Method: "POST", Path: "/orgs/{org}/domains", Scope: "manage", Approval: false}
-	OpApplyEnv                  = Operation{ID: "applyEnv", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/env/apply", Scope: "deploy", Approval: true}
-	OpBackupDatabase            = Operation{ID: "backupDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/backup", Scope: "operate", Approval: true}
-	OpCancelHold                = Operation{ID: "cancelHold", Method: "DELETE", Path: "/orgs/{org}/environments/{env}/holds/{deployment}", Scope: "deploy", Approval: false}
-	OpCloseBranchEnvironment    = Operation{ID: "closeBranchEnvironment", Method: "POST", Path: "/orgs/{org}/branch-environments/{env}/close", Scope: "operate", Approval: false}
-	OpCloseSandbox              = Operation{ID: "closeSandbox", Method: "POST", Path: "/orgs/{org}/sandboxes/{sandbox}/close", Scope: "deploy", Approval: false}
-	OpCompareEnvironments       = Operation{ID: "compareEnvironments", Method: "GET", Path: "/orgs/{org}/environments/compare", Scope: "read", Approval: false}
-	OpCreateChannel             = Operation{ID: "createChannel", Method: "POST", Path: "/orgs/{org}/notification-channels", Scope: "manage", Approval: false}
-	OpCreateDatabase            = Operation{ID: "createDatabase", Method: "POST", Path: "/orgs/{org}/databases", Scope: "manage", Approval: true}
-	OpCreateEnvironment         = Operation{ID: "createEnvironment", Method: "POST", Path: "/orgs/{org}/environments", Scope: "manage", Approval: true}
-	OpCreateEnvironmentTemplate = Operation{ID: "createEnvironmentTemplate", Method: "POST", Path: "/orgs/{org}/projects/{project}/templates", Scope: "manage", Approval: false}
-	OpCreateProject             = Operation{ID: "createProject", Method: "POST", Path: "/orgs/{org}/projects", Scope: "manage", Approval: false}
-	OpCreateSandbox             = Operation{ID: "createSandbox", Method: "POST", Path: "/orgs/{org}/sandboxes", Scope: "deploy", Approval: false}
-	OpCreateService             = Operation{ID: "createService", Method: "POST", Path: "/orgs/{org}/services", Scope: "manage", Approval: true}
-	OpCreateStatusComponent     = Operation{ID: "createStatusComponent", Method: "POST", Path: "/orgs/{org}/status-page/components", Scope: "manage", Approval: false}
-	OpDeleteChannel             = Operation{ID: "deleteChannel", Method: "DELETE", Path: "/orgs/{org}/notification-channels/{channel}", Scope: "manage", Approval: false}
-	OpDeleteCron                = Operation{ID: "deleteCron", Method: "DELETE", Path: "/orgs/{org}/services/{env}/{name}/crons/{cron}", Scope: "manage", Approval: true}
-	OpDeleteEnvironment         = Operation{ID: "deleteEnvironment", Method: "DELETE", Path: "/orgs/{org}/environments/{env}", Scope: "manage", Approval: false}
-	OpDeleteEnvironmentTemplate = Operation{ID: "deleteEnvironmentTemplate", Method: "DELETE", Path: "/orgs/{org}/projects/{project}/templates/{etp}", Scope: "manage", Approval: false}
-	OpDeleteEnvironmentVariable = Operation{ID: "deleteEnvironmentVariable", Method: "DELETE", Path: "/orgs/{org}/environments/{env}/variables/{var}", Scope: "manage", Approval: false}
-	OpDeleteProjectVariable     = Operation{ID: "deleteProjectVariable", Method: "DELETE", Path: "/orgs/{org}/projects/{project}/variables/{var}", Scope: "manage", Approval: false}
-	OpDeleteService             = Operation{ID: "deleteService", Method: "DELETE", Path: "/orgs/{org}/services/{env}/{name}", Scope: "manage", Approval: true}
-	OpDeleteStatusComponent     = Operation{ID: "deleteStatusComponent", Method: "DELETE", Path: "/orgs/{org}/status-page/components/{component}", Scope: "manage", Approval: false}
-	OpDeleteStorageTarget       = Operation{ID: "deleteStorageTarget", Method: "DELETE", Path: "/orgs/{org}/storage-targets/{agent}/{storage}", Scope: "manage", Approval: true}
-	OpDeploy                    = Operation{ID: "deploy", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/deployments", Scope: "deploy", Approval: true}
-	OpDeployTemplate            = Operation{ID: "deployTemplate", Method: "POST", Path: "/orgs/{org}/environments/{env}/templates/{template}", Scope: "deploy", Approval: true}
-	OpDiffConfigFile            = Operation{ID: "diffConfigFile", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/config-file/diff", Scope: "read", Approval: false}
-	OpDrillDatabase             = Operation{ID: "drillDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/drill", Scope: "operate", Approval: true}
-	OpDropDatabase              = Operation{ID: "dropDatabase", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}", Scope: "manage", Approval: true}
-	OpExtendBranchEnvironment   = Operation{ID: "extendBranchEnvironment", Method: "POST", Path: "/orgs/{org}/branch-environments/{env}/extend", Scope: "operate", Approval: false}
-	OpExtendSandbox             = Operation{ID: "extendSandbox", Method: "POST", Path: "/orgs/{org}/sandboxes/{sandbox}/extend", Scope: "deploy", Approval: false}
-	OpGetBaseSpec               = Operation{ID: "getBaseSpec", Method: "GET", Path: "/orgs/{org}/projects/{project}/services/{name}/spec", Scope: "read", Approval: false}
-	OpGetBranchEnvironments     = Operation{ID: "getBranchEnvironments", Method: "GET", Path: "/orgs/{org}/projects/{project}/branch-environments", Scope: "read", Approval: false}
-	OpGetConfigFile             = Operation{ID: "getConfigFile", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/config-file", Scope: "read", Approval: false}
-	OpGetDatabase               = Operation{ID: "getDatabase", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}", Scope: "read", Approval: false}
-	OpGetDeployRule             = Operation{ID: "getDeployRule", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/deploy-rule", Scope: "read", Approval: false}
-	OpGetDeployment             = Operation{ID: "getDeployment", Method: "GET", Path: "/orgs/{org}/deployments/{deployment}", Scope: "read", Approval: false}
-	OpGetEnv                    = Operation{ID: "getEnv", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/env", Scope: "read", Approval: false}
-	OpGetEnvironmentTemplate    = Operation{ID: "getEnvironmentTemplate", Method: "GET", Path: "/orgs/{org}/projects/{project}/templates/{etp}", Scope: "read", Approval: false}
-	OpGetJob                    = Operation{ID: "getJob", Method: "GET", Path: "/orgs/{org}/jobs/{job}", Scope: "read", Approval: false}
-	OpGetLogs                   = Operation{ID: "getLogs", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/logs/{job}", Scope: "read", Approval: false}
-	OpGetMe                     = Operation{ID: "getMe", Method: "GET", Path: "/me", Scope: "read", Approval: false}
-	OpGetProject                = Operation{ID: "getProject", Method: "GET", Path: "/orgs/{org}/projects/{project}", Scope: "read", Approval: false}
-	OpGetProtection             = Operation{ID: "getProtection", Method: "GET", Path: "/orgs/{org}/environments/{env}/protection", Scope: "read", Approval: false}
-	OpGetReseal                 = Operation{ID: "getReseal", Method: "GET", Path: "/orgs/{org}/environments/{env}/reseal", Scope: "read", Approval: false}
-	OpGetResolvedConfig         = Operation{ID: "getResolvedConfig", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/env/resolved", Scope: "read", Approval: false}
-	OpGetSandbox                = Operation{ID: "getSandbox", Method: "GET", Path: "/orgs/{org}/sandboxes/{sandbox}", Scope: "read", Approval: false}
-	OpGetSandboxSettings        = Operation{ID: "getSandboxSettings", Method: "GET", Path: "/orgs/{org}/sandboxes/settings", Scope: "read", Approval: false}
-	OpGetService                = Operation{ID: "getService", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}", Scope: "read", Approval: false}
-	OpGetServiceSpec            = Operation{ID: "getServiceSpec", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/spec", Scope: "read", Approval: false}
-	OpGetStatusPage             = Operation{ID: "getStatusPage", Method: "GET", Path: "/orgs/{org}/status-page", Scope: "read", Approval: false}
-	OpGetTemplate               = Operation{ID: "getTemplate", Method: "GET", Path: "/orgs/{org}/templates/{template}", Scope: "read", Approval: false}
-	OpGetTemplateStack          = Operation{ID: "getTemplateStack", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/template", Scope: "read", Approval: false}
-	OpLinkDatabase              = Operation{ID: "linkDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/links", Scope: "manage", Approval: false}
-	OpListChannels              = Operation{ID: "listChannels", Method: "GET", Path: "/orgs/{org}/notification-channels", Scope: "read", Approval: false}
-	OpListCrons                 = Operation{ID: "listCrons", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/crons", Scope: "read", Approval: false}
-	OpListDatabases             = Operation{ID: "listDatabases", Method: "GET", Path: "/orgs/{org}/databases", Scope: "read", Approval: false}
-	OpListDeployments           = Operation{ID: "listDeployments", Method: "GET", Path: "/orgs/{org}/deployments", Scope: "read", Approval: false}
-	OpListDomains               = Operation{ID: "listDomains", Method: "GET", Path: "/orgs/{org}/domains", Scope: "read", Approval: false}
-	OpListEnvironmentTemplates  = Operation{ID: "listEnvironmentTemplates", Method: "GET", Path: "/orgs/{org}/projects/{project}/templates", Scope: "read", Approval: false}
-	OpListEnvironmentVariables  = Operation{ID: "listEnvironmentVariables", Method: "GET", Path: "/orgs/{org}/environments/{env}/variables", Scope: "read", Approval: false}
-	OpListEnvironments          = Operation{ID: "listEnvironments", Method: "GET", Path: "/orgs/{org}/environments", Scope: "read", Approval: false}
-	OpListHolds                 = Operation{ID: "listHolds", Method: "GET", Path: "/orgs/{org}/environments/{env}/holds", Scope: "read", Approval: false}
-	OpListMembers               = Operation{ID: "listMembers", Method: "GET", Path: "/orgs/{org}/members", Scope: "read", Approval: false}
-	OpListProjectMembers        = Operation{ID: "listProjectMembers", Method: "GET", Path: "/orgs/{org}/projects/{project}/members", Scope: "read", Approval: false}
-	OpListProjectVariables      = Operation{ID: "listProjectVariables", Method: "GET", Path: "/orgs/{org}/projects/{project}/variables", Scope: "read", Approval: false}
-	OpListProjects              = Operation{ID: "listProjects", Method: "GET", Path: "/orgs/{org}/projects", Scope: "read", Approval: false}
-	OpListSandboxes             = Operation{ID: "listSandboxes", Method: "GET", Path: "/orgs/{org}/sandboxes", Scope: "read", Approval: false}
-	OpListServers               = Operation{ID: "listServers", Method: "GET", Path: "/orgs/{org}/servers", Scope: "read", Approval: false}
-	OpListServices              = Operation{ID: "listServices", Method: "GET", Path: "/orgs/{org}/services", Scope: "read", Approval: false}
-	OpListStorageTargets        = Operation{ID: "listStorageTargets", Method: "GET", Path: "/orgs/{org}/storage-targets", Scope: "read", Approval: false}
-	OpListTemplates             = Operation{ID: "listTemplates", Method: "GET", Path: "/orgs/{org}/templates", Scope: "read", Approval: false}
-	OpOpenTemplateGate          = Operation{ID: "openTemplateGate", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/template/open", Scope: "deploy", Approval: false}
-	OpPutCron                   = Operation{ID: "putCron", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/crons/{cron}", Scope: "manage", Approval: true}
-	OpPutStorageTarget          = Operation{ID: "putStorageTarget", Method: "POST", Path: "/orgs/{org}/storage-targets", Scope: "manage", Approval: true}
-	OpReapplyConfigFile         = Operation{ID: "reapplyConfigFile", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/config-file/reapply", Scope: "manage", Approval: false}
-	OpRemoveDomain              = Operation{ID: "removeDomain", Method: "DELETE", Path: "/orgs/{org}/domains/{host}", Scope: "manage", Approval: true}
-	OpRemoveProjectRole         = Operation{ID: "removeProjectRole", Method: "DELETE", Path: "/orgs/{org}/projects/{project}/members/{user}", Scope: "manage", Approval: false}
-	OpRequestLogs               = Operation{ID: "requestLogs", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/logs", Scope: "read", Approval: true}
-	OpReseal                    = Operation{ID: "reseal", Method: "POST", Path: "/orgs/{org}/environments/{env}/reseal", Scope: "manage", Approval: true}
-	OpRestart                   = Operation{ID: "restart", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/restart", Scope: "operate", Approval: true}
-	OpRestoreDatabase           = Operation{ID: "restoreDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/restore", Scope: "operate", Approval: true}
-	OpRollback                  = Operation{ID: "rollback", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/rollback", Scope: "deploy", Approval: true}
-	OpRoutingTest               = Operation{ID: "routingTest", Method: "POST", Path: "/orgs/{org}/projects/{project}/routing/test", Scope: "read", Approval: false}
-	OpSetBaseSpec               = Operation{ID: "setBaseSpec", Method: "PUT", Path: "/orgs/{org}/projects/{project}/services/{name}/spec", Scope: "manage", Approval: false}
-	OpSetBranchEnvironmentLimit = Operation{ID: "setBranchEnvironmentLimit", Method: "PUT", Path: "/orgs/{org}/branch-environments/limits", Scope: "manage", Approval: false}
-	OpSetBranchEnvironments     = Operation{ID: "setBranchEnvironments", Method: "PUT", Path: "/orgs/{org}/projects/{project}/branch-environments", Scope: "manage", Approval: false}
-	OpSetDeployRule             = Operation{ID: "setDeployRule", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/deploy-rule", Scope: "manage", Approval: false}
-	OpSetEnv                    = Operation{ID: "setEnv", Method: "PATCH", Path: "/orgs/{org}/services/{env}/{name}/env", Scope: "deploy", Approval: false}
-	OpSetEnvironmentVariable    = Operation{ID: "setEnvironmentVariable", Method: "PUT", Path: "/orgs/{org}/environments/{env}/variables/{var}", Scope: "manage", Approval: false}
-	OpSetProjectRole            = Operation{ID: "setProjectRole", Method: "PUT", Path: "/orgs/{org}/projects/{project}/members/{user}", Scope: "manage", Approval: false}
-	OpSetProjectVariable        = Operation{ID: "setProjectVariable", Method: "PUT", Path: "/orgs/{org}/projects/{project}/variables/{var}", Scope: "manage", Approval: false}
-	OpSetProtection             = Operation{ID: "setProtection", Method: "PUT", Path: "/orgs/{org}/environments/{env}/protection", Scope: "manage", Approval: true}
-	OpSetSandboxSettings        = Operation{ID: "setSandboxSettings", Method: "PUT", Path: "/orgs/{org}/sandboxes/settings", Scope: "manage", Approval: false}
-	OpSetServiceSpec            = Operation{ID: "setServiceSpec", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/spec", Scope: "manage", Approval: false}
-	OpSetStatusPage             = Operation{ID: "setStatusPage", Method: "PUT", Path: "/orgs/{org}/status-page", Scope: "manage", Approval: false}
-	OpSetTemplateGatePassword   = Operation{ID: "setTemplateGatePassword", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/template/gate", Scope: "deploy", Approval: false}
-	OpStart                     = Operation{ID: "start", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/start", Scope: "operate", Approval: true}
-	OpStop                      = Operation{ID: "stop", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/stop", Scope: "operate", Approval: true}
-	OpStreamLogs                = Operation{ID: "streamLogs", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/logs/stream", Scope: "read", Approval: false}
-	OpUnlinkDatabase            = Operation{ID: "unlinkDatabase", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/links/{name}", Scope: "manage", Approval: false}
-	OpUpdateChannel             = Operation{ID: "updateChannel", Method: "PATCH", Path: "/orgs/{org}/notification-channels/{channel}", Scope: "manage", Approval: false}
-	OpUpdateEnvironment         = Operation{ID: "updateEnvironment", Method: "PATCH", Path: "/orgs/{org}/environments/{env}", Scope: "manage", Approval: true}
-	OpUpdateProject             = Operation{ID: "updateProject", Method: "PATCH", Path: "/orgs/{org}/projects/{project}", Scope: "manage", Approval: false}
-	OpUpdateServiceSource       = Operation{ID: "updateServiceSource", Method: "PATCH", Path: "/orgs/{org}/services/{env}/{name}/source", Scope: "manage", Approval: false}
-	OpUpdateStatusComponent     = Operation{ID: "updateStatusComponent", Method: "PATCH", Path: "/orgs/{org}/status-page/components/{component}", Scope: "manage", Approval: false}
-	OpUploadSarif               = Operation{ID: "uploadSarif", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/sarif", Scope: "deploy", Approval: false}
-	OpValidateConfigFile        = Operation{ID: "validateConfigFile", Method: "POST", Path: "/orgs/{org}/config-file/validate", Scope: "read", Approval: false}
+	OpActivateByokKey                              = Operation{ID: "activateByokKey", Method: "POST", Path: "/orgs/{org}/byok/keys/{byokkey}/activate", Scope: "manage", Approval: true}
+	OpAddByokKey                                   = Operation{ID: "addByokKey", Method: "POST", Path: "/orgs/{org}/byok/keys", Scope: "manage", Approval: false}
+	OpAddDomain                                    = Operation{ID: "addDomain", Method: "POST", Path: "/orgs/{org}/domains", Scope: "manage", Approval: false}
+	OpAddRabbitNode                                = Operation{ID: "addRabbitNode", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/rabbit-cluster/nodes", Scope: "manage", Approval: true}
+	OpAddRegistryHost                              = Operation{ID: "addRegistryHost", Method: "POST", Path: "/orgs/{org}/registries/hosts", Scope: "manage", Approval: false}
+	OpAddRepositoryAccess                          = Operation{ID: "addRepositoryAccess", Method: "POST", Path: "/orgs/{org}/environments/{env}/repositories/{repository}/access", Scope: "manage", Approval: true}
+	OpAddSsoDomain                                 = Operation{ID: "addSsoDomain", Method: "POST", Path: "/orgs/{org}/sso/domains", Scope: "manage", Approval: false}
+	OpAddStatusDomain                              = Operation{ID: "addStatusDomain", Method: "POST", Path: "/orgs/{org}/status-page/domains", Scope: "manage", Approval: false}
+	OpAdvanceEnvironmentMigrationWorkflow          = Operation{ID: "advanceEnvironmentMigrationWorkflow", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/workflow/advance", Scope: "operate", Approval: true}
+	OpApplyConfigFile                              = Operation{ID: "applyConfigFile", Method: "POST", Path: "/orgs/{org}/environments/{env}/config-file/apply", Scope: "manage", Approval: true}
+	OpApplyEnv                                     = Operation{ID: "applyEnv", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/env/apply", Scope: "deploy", Approval: true}
+	OpApplyServerSettingsHardening                 = Operation{ID: "applyServerSettingsHardening", Method: "POST", Path: "/orgs/{org}/servers/{agent}/settings/hardening/apply", Scope: "manage", Approval: false}
+	OpApplyStandaloneCompose                       = Operation{ID: "applyStandaloneCompose", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/compose/apply", Scope: "manage", Approval: true}
+	OpApproveSharedConfigAccess                    = Operation{ID: "approveSharedConfigAccess", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/shared-config-access/{accessrequest}/approve", Scope: "deploy", Approval: false}
+	OpArchiveSharedConfig                          = Operation{ID: "archiveSharedConfig", Method: "POST", Path: "/orgs/{org}/config-groups/{group}/archive", Scope: "manage", Approval: false}
+	OpAskTemplateServiceRules                      = Operation{ID: "askTemplateServiceRules", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/template/service-rules", Scope: "deploy", Approval: true}
+	OpBackupDatabase                               = Operation{ID: "backupDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/backup", Scope: "operate", Approval: true}
+	OpBackupReplicaSet                             = Operation{ID: "backupReplicaSet", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/replica-set/backup", Scope: "operate", Approval: false}
+	OpCancelDatabaseChange                         = Operation{ID: "cancelDatabaseChange", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/changes/{change}", Scope: "operate", Approval: false}
+	OpCancelDatabaseImportUpload                   = Operation{ID: "cancelDatabaseImportUpload", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/import-uploads/{upload}/cancel", Scope: "operate", Approval: true}
+	OpCancelHold                                   = Operation{ID: "cancelHold", Method: "DELETE", Path: "/orgs/{org}/environments/{env}/holds/{deployment}", Scope: "deploy", Approval: false}
+	OpCancelSourceImport                           = Operation{ID: "cancelSourceImport", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/source-imports/{import}/cancel", Scope: "operate", Approval: false}
+	OpCancelStatusMaintenance                      = Operation{ID: "cancelStatusMaintenance", Method: "DELETE", Path: "/orgs/{org}/status-page/maintenance/{maintenance}", Scope: "manage", Approval: false}
+	OpCheckAcmeDelegation                          = Operation{ID: "checkAcmeDelegation", Method: "POST", Path: "/orgs/{org}/acme-delegations/{acmezone}/check", Scope: "manage", Approval: false}
+	OpCheckRepository                              = Operation{ID: "checkRepository", Method: "POST", Path: "/orgs/{org}/environments/{env}/repositories/{repository}/check", Scope: "deploy", Approval: true}
+	OpCheckServerSettingsHardening                 = Operation{ID: "checkServerSettingsHardening", Method: "POST", Path: "/orgs/{org}/servers/{agent}/settings/hardening/check", Scope: "manage", Approval: false}
+	OpCheckSourceImport                            = Operation{ID: "checkSourceImport", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/source-imports/{import}/check", Scope: "operate", Approval: true}
+	OpCheckStatusDomain                            = Operation{ID: "checkStatusDomain", Method: "POST", Path: "/orgs/{org}/status-page/domains/{host}/check", Scope: "manage", Approval: false}
+	OpCheckTemplate                                = Operation{ID: "checkTemplate", Method: "GET", Path: "/orgs/{org}/environments/{env}/templates/{template}/check", Scope: "read", Approval: false}
+	OpCloseBranchEnvironment                       = Operation{ID: "closeBranchEnvironment", Method: "POST", Path: "/orgs/{org}/branch-environments/{env}/close", Scope: "operate", Approval: false}
+	OpCloseSandbox                                 = Operation{ID: "closeSandbox", Method: "POST", Path: "/orgs/{org}/sandboxes/{sandbox}/close", Scope: "deploy", Approval: false}
+	OpCompareEnvironments                          = Operation{ID: "compareEnvironments", Method: "GET", Path: "/orgs/{org}/environments/compare", Scope: "read", Approval: false}
+	OpCompleteDatabaseImportUpload                 = Operation{ID: "completeDatabaseImportUpload", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/import-uploads/{upload}/complete", Scope: "operate", Approval: true}
+	OpCopySourceImport                             = Operation{ID: "copySourceImport", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/source-imports/{import}/copy", Scope: "operate", Approval: true}
+	OpCreateAccessRequest                          = Operation{ID: "createAccessRequest", Method: "POST", Path: "/orgs/{org}/access-requests", Scope: "deploy", Approval: true}
+	OpCreateAcmeDelegation                         = Operation{ID: "createAcmeDelegation", Method: "POST", Path: "/orgs/{org}/acme-delegations", Scope: "manage", Approval: false}
+	OpCreateAlertMute                              = Operation{ID: "createAlertMute", Method: "POST", Path: "/orgs/{org}/alert-mutes", Scope: "manage", Approval: false}
+	OpCreateAlertWebhook                           = Operation{ID: "createAlertWebhook", Method: "POST", Path: "/orgs/{org}/alert-webhooks", Scope: "manage", Approval: false}
+	OpCreateChannel                                = Operation{ID: "createChannel", Method: "POST", Path: "/orgs/{org}/notification-channels", Scope: "manage", Approval: false}
+	OpCreateCiLink                                 = Operation{ID: "createCiLink", Method: "POST", Path: "/orgs/{org}/ci/links", Scope: "manage", Approval: true}
+	OpCreateCloudConnection                        = Operation{ID: "createCloudConnection", Method: "POST", Path: "/orgs/{org}/cloud-connections", Scope: "manage", Approval: false}
+	OpCreateCloudServer                            = Operation{ID: "createCloudServer", Method: "POST", Path: "/orgs/{org}/cloud-servers", Scope: "manage", Approval: false}
+	OpCreateDatabase                               = Operation{ID: "createDatabase", Method: "POST", Path: "/orgs/{org}/databases", Scope: "manage", Approval: true}
+	OpCreateDatabaseChange                         = Operation{ID: "createDatabaseChange", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/changes", Scope: "operate", Approval: true}
+	OpCreateDatabaseLogin                          = Operation{ID: "createDatabaseLogin", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/logins", Scope: "operate", Approval: false}
+	OpCreateDnsConnection                          = Operation{ID: "createDnsConnection", Method: "POST", Path: "/orgs/{org}/dns-connections", Scope: "manage", Approval: false}
+	OpCreateEnvironment                            = Operation{ID: "createEnvironment", Method: "POST", Path: "/orgs/{org}/environments", Scope: "manage", Approval: true}
+	OpCreateEnvironmentMigrationDraft              = Operation{ID: "createEnvironmentMigrationDraft", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/draft", Scope: "operate", Approval: false}
+	OpCreateEnvironmentTemplate                    = Operation{ID: "createEnvironmentTemplate", Method: "POST", Path: "/orgs/{org}/projects/{project}/templates", Scope: "manage", Approval: false}
+	OpCreateHaCluster                              = Operation{ID: "createHaCluster", Method: "POST", Path: "/orgs/{org}/ha-clusters", Scope: "manage", Approval: true}
+	OpCreateInvitation                             = Operation{ID: "createInvitation", Method: "POST", Path: "/orgs/{org}/invitations", Scope: "manage", Approval: true}
+	OpCreateLocalShare                             = Operation{ID: "createLocalShare", Method: "POST", Path: "/orgs/{org}/shares/local", Scope: "deploy", Approval: false}
+	OpCreateLogDrain                               = Operation{ID: "createLogDrain", Method: "POST", Path: "/orgs/{org}/log-drains", Scope: "manage", Approval: true}
+	OpCreateMemberGrant                            = Operation{ID: "createMemberGrant", Method: "POST", Path: "/orgs/{org}/members/{user}/grants", Scope: "manage", Approval: true}
+	OpCreateNetworkEnvironmentKey                  = Operation{ID: "createNetworkEnvironmentKey", Method: "POST", Path: "/orgs/{org}/environments/{env}/key", Scope: "manage", Approval: false}
+	OpCreateProject                                = Operation{ID: "createProject", Method: "POST", Path: "/orgs/{org}/projects", Scope: "manage", Approval: false}
+	OpCreateRabbitCluster                          = Operation{ID: "createRabbitCluster", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/rabbit-cluster", Scope: "manage", Approval: true}
+	OpCreateRegistryCredential                     = Operation{ID: "createRegistryCredential", Method: "POST", Path: "/orgs/{org}/registries/credentials", Scope: "manage", Approval: false}
+	OpCreateRehearsalSchedule                      = Operation{ID: "createRehearsalSchedule", Method: "POST", Path: "/orgs/{org}/environments/{env}/rehearsal-schedules", Scope: "deploy", Approval: false}
+	OpCreateReplicaSet                             = Operation{ID: "createReplicaSet", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/replica-set", Scope: "manage", Approval: true}
+	OpCreateRepository                             = Operation{ID: "createRepository", Method: "POST", Path: "/orgs/{org}/environments/{env}/repositories", Scope: "manage", Approval: false}
+	OpCreateSandbox                                = Operation{ID: "createSandbox", Method: "POST", Path: "/orgs/{org}/sandboxes", Scope: "deploy", Approval: false}
+	OpCreateSandboxShare                           = Operation{ID: "createSandboxShare", Method: "POST", Path: "/orgs/{org}/sandboxes/{sandbox}/shares", Scope: "deploy", Approval: false}
+	OpCreateServerPortShare                        = Operation{ID: "createServerPortShare", Method: "POST", Path: "/orgs/{org}/servers/{agent}/shares", Scope: "deploy", Approval: false}
+	OpCreateServerSettingsEnrollmentToken          = Operation{ID: "createServerSettingsEnrollmentToken", Method: "POST", Path: "/orgs/{org}/enroll-tokens", Scope: "manage", Approval: false}
+	OpCreateService                                = Operation{ID: "createService", Method: "POST", Path: "/orgs/{org}/services", Scope: "manage", Approval: true}
+	OpCreateServiceShare                           = Operation{ID: "createServiceShare", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/shares", Scope: "deploy", Approval: false}
+	OpCreateSharedConfig                           = Operation{ID: "createSharedConfig", Method: "POST", Path: "/orgs/{org}/config-groups", Scope: "manage", Approval: false}
+	OpCreateSsoConnection                          = Operation{ID: "createSsoConnection", Method: "POST", Path: "/orgs/{org}/sso/connections", Scope: "manage", Approval: false}
+	OpCreateStatusComponent                        = Operation{ID: "createStatusComponent", Method: "POST", Path: "/orgs/{org}/status-page/components", Scope: "manage", Approval: false}
+	OpCreateStatusMaintenance                      = Operation{ID: "createStatusMaintenance", Method: "POST", Path: "/orgs/{org}/status-page/maintenance", Scope: "manage", Approval: false}
+	OpCreateStatusWebhook                          = Operation{ID: "createStatusWebhook", Method: "POST", Path: "/orgs/{org}/status-page/webhooks", Scope: "manage", Approval: false}
+	OpCreateVolume                                 = Operation{ID: "createVolume", Method: "POST", Path: "/orgs/{org}/volumes", Scope: "manage", Approval: true}
+	OpCutoverRabbitCluster                         = Operation{ID: "cutoverRabbitCluster", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/rabbit-cluster/cutover", Scope: "operate", Approval: true}
+	OpDecideCodeFinding                            = Operation{ID: "decideCodeFinding", Method: "POST", Path: "/orgs/{org}/compliance/code/findings/decision", Scope: "manage", Approval: false}
+	OpDeleteAcmeDelegation                         = Operation{ID: "deleteAcmeDelegation", Method: "DELETE", Path: "/orgs/{org}/acme-delegations/{acmezone}", Scope: "manage", Approval: false}
+	OpDeleteAlertMute                              = Operation{ID: "deleteAlertMute", Method: "DELETE", Path: "/orgs/{org}/alert-mutes/{mute}", Scope: "manage", Approval: false}
+	OpDeleteAlertWebhook                           = Operation{ID: "deleteAlertWebhook", Method: "DELETE", Path: "/orgs/{org}/alert-webhooks/{webhook}", Scope: "manage", Approval: false}
+	OpDeleteChannel                                = Operation{ID: "deleteChannel", Method: "DELETE", Path: "/orgs/{org}/notification-channels/{channel}", Scope: "manage", Approval: false}
+	OpDeleteCiLink                                 = Operation{ID: "deleteCiLink", Method: "DELETE", Path: "/orgs/{org}/ci/links/{cilink}", Scope: "manage", Approval: false}
+	OpDeleteCloudConnection                        = Operation{ID: "deleteCloudConnection", Method: "DELETE", Path: "/orgs/{org}/cloud-connections/{cloudconnection}", Scope: "manage", Approval: false}
+	OpDeleteCloudServer                            = Operation{ID: "deleteCloudServer", Method: "DELETE", Path: "/orgs/{org}/cloud-servers/{cloudserver}", Scope: "manage", Approval: true}
+	OpDeleteCron                                   = Operation{ID: "deleteCron", Method: "DELETE", Path: "/orgs/{org}/services/{env}/{name}/crons/{cron}", Scope: "manage", Approval: true}
+	OpDeleteDnsConnection                          = Operation{ID: "deleteDnsConnection", Method: "DELETE", Path: "/orgs/{org}/dns-connections/{dnsconn}", Scope: "manage", Approval: false}
+	OpDeleteEnrollmentTokenStatus                  = Operation{ID: "deleteEnrollmentTokenStatus", Method: "DELETE", Path: "/orgs/{org}/enroll-tokens/{enrtoken}", Scope: "manage", Approval: false}
+	OpDeleteEnvironment                            = Operation{ID: "deleteEnvironment", Method: "DELETE", Path: "/orgs/{org}/environments/{env}", Scope: "manage", Approval: false}
+	OpDeleteEnvironmentTemplate                    = Operation{ID: "deleteEnvironmentTemplate", Method: "DELETE", Path: "/orgs/{org}/projects/{project}/templates/{etp}", Scope: "manage", Approval: false}
+	OpDeleteEnvironmentVariable                    = Operation{ID: "deleteEnvironmentVariable", Method: "DELETE", Path: "/orgs/{org}/environments/{env}/variables/{var}", Scope: "manage", Approval: false}
+	OpDeleteLogDrain                               = Operation{ID: "deleteLogDrain", Method: "DELETE", Path: "/orgs/{org}/log-drains/{drain}", Scope: "manage", Approval: true}
+	OpDeleteLogRetention                           = Operation{ID: "deleteLogRetention", Method: "DELETE", Path: "/orgs/{org}/log-retention/{agent}", Scope: "manage", Approval: true}
+	OpDeleteMemberGrant                            = Operation{ID: "deleteMemberGrant", Method: "DELETE", Path: "/orgs/{org}/members/{user}/grants/{grant}", Scope: "manage", Approval: false}
+	OpDeleteNetworkTunnel                          = Operation{ID: "deleteNetworkTunnel", Method: "DELETE", Path: "/orgs/{org}/servers/{agent}/tunnel", Scope: "manage", Approval: true}
+	OpDeleteOffsiteTarget                          = Operation{ID: "deleteOffsiteTarget", Method: "DELETE", Path: "/orgs/{org}/offsite-targets/{agent}/{storage}", Scope: "manage", Approval: true}
+	OpDeleteProjectVariable                        = Operation{ID: "deleteProjectVariable", Method: "DELETE", Path: "/orgs/{org}/projects/{project}/variables/{var}", Scope: "manage", Approval: false}
+	OpDeleteRegistryCredential                     = Operation{ID: "deleteRegistryCredential", Method: "DELETE", Path: "/orgs/{org}/registries/credentials/{credential}", Scope: "manage", Approval: false}
+	OpDeleteRehearsalSchedule                      = Operation{ID: "deleteRehearsalSchedule", Method: "DELETE", Path: "/orgs/{org}/environments/{env}/rehearsal-schedules/{schedule}", Scope: "deploy", Approval: false}
+	OpDeleteRepository                             = Operation{ID: "deleteRepository", Method: "DELETE", Path: "/orgs/{org}/environments/{env}/repositories/{repository}", Scope: "manage", Approval: false}
+	OpDeleteScanGateAllow                          = Operation{ID: "deleteScanGateAllow", Method: "DELETE", Path: "/orgs/{org}/environments/{env}/scan-gate/allow/{vuln}", Scope: "manage", Approval: false}
+	OpDeleteSecretSource                           = Operation{ID: "deleteSecretSource", Method: "DELETE", Path: "/orgs/{org}/secret-sources/{source}", Scope: "manage", Approval: false}
+	OpDeleteService                                = Operation{ID: "deleteService", Method: "DELETE", Path: "/orgs/{org}/services/{env}/{name}", Scope: "manage", Approval: true}
+	OpDeleteSsoConnection                          = Operation{ID: "deleteSsoConnection", Method: "DELETE", Path: "/orgs/{org}/sso/connections/{connection}", Scope: "manage", Approval: false}
+	OpDeleteSsoDomain                              = Operation{ID: "deleteSsoDomain", Method: "DELETE", Path: "/orgs/{org}/sso/domains/{domain}", Scope: "manage", Approval: false}
+	OpDeleteStatusComponent                        = Operation{ID: "deleteStatusComponent", Method: "DELETE", Path: "/orgs/{org}/status-page/components/{component}", Scope: "manage", Approval: false}
+	OpDeleteStatusWebhook                          = Operation{ID: "deleteStatusWebhook", Method: "DELETE", Path: "/orgs/{org}/status-page/webhooks/{statuswebhook}", Scope: "manage", Approval: false}
+	OpDeleteStorageTarget                          = Operation{ID: "deleteStorageTarget", Method: "DELETE", Path: "/orgs/{org}/storage-targets/{agent}/{storage}", Scope: "manage", Approval: true}
+	OpDeleteTemplateStack                          = Operation{ID: "deleteTemplateStack", Method: "DELETE", Path: "/orgs/{org}/services/{env}/{name}/template", Scope: "manage", Approval: true}
+	OpDeleteVolume                                 = Operation{ID: "deleteVolume", Method: "DELETE", Path: "/orgs/{org}/volumes/{env}/{vol}", Scope: "manage", Approval: true}
+	OpDeploy                                       = Operation{ID: "deploy", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/deployments", Scope: "deploy", Approval: true}
+	OpDeployDatabaseRelay                          = Operation{ID: "deployDatabaseRelay", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/connections/{dbconnection}/relay-deployments", Scope: "operate", Approval: true}
+	OpDeployTemplate                               = Operation{ID: "deployTemplate", Method: "POST", Path: "/orgs/{org}/environments/{env}/templates/{template}", Scope: "deploy", Approval: true}
+	OpDiffConfigFile                               = Operation{ID: "diffConfigFile", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/config-file/diff", Scope: "read", Approval: false}
+	OpDisableNetworkMesh                           = Operation{ID: "disableNetworkMesh", Method: "DELETE", Path: "/orgs/{org}/environments/{env}/mesh", Scope: "manage", Approval: false}
+	OpDisableScim                                  = Operation{ID: "disableScim", Method: "DELETE", Path: "/orgs/{org}/scim/tokens", Scope: "manage", Approval: false}
+	OpDispatchEnvironmentMigrationWorkflow         = Operation{ID: "dispatchEnvironmentMigrationWorkflow", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/workflow/dispatch", Scope: "operate", Approval: true}
+	OpDrillDatabase                                = Operation{ID: "drillDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/drill", Scope: "operate", Approval: true}
+	OpDropDatabase                                 = Operation{ID: "dropDatabase", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}", Scope: "manage", Approval: true}
+	OpDropDatabaseReplica                          = Operation{ID: "dropDatabaseReplica", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/replica", Scope: "manage", Approval: true}
+	OpDropHaCluster                                = Operation{ID: "dropHaCluster", Method: "DELETE", Path: "/orgs/{org}/ha-clusters/{env}/{db}", Scope: "manage", Approval: true}
+	OpDropRabbitCluster                            = Operation{ID: "dropRabbitCluster", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/rabbit-cluster", Scope: "manage", Approval: true}
+	OpDropReplicaSet                               = Operation{ID: "dropReplicaSet", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/replica-set", Scope: "manage", Approval: true}
+	OpDropVolumeRestoreScratch                     = Operation{ID: "dropVolumeRestoreScratch", Method: "POST", Path: "/orgs/{org}/volumes/{env}/{vol}/drop-scratch", Scope: "manage", Approval: true}
+	OpEnableNetworkMesh                            = Operation{ID: "enableNetworkMesh", Method: "POST", Path: "/orgs/{org}/environments/{env}/mesh", Scope: "manage", Approval: false}
+	OpEndDatabaseSession                           = Operation{ID: "endDatabaseSession", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/browse/session", Scope: "operate", Approval: false}
+	OpEnforceDatabaseTLS                           = Operation{ID: "enforceDatabaseTLS", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/tls/enforce", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationCleanupSeedSourceVolume  = Operation{ID: "environmentMigrationCleanupSeedSourceVolume", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/staging/{migrationresource}/volume-cleanup-seed-source", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationCleanupSeedTargetVolume  = Operation{ID: "environmentMigrationCleanupSeedTargetVolume", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/staging/{migrationresource}/volume-cleanup-seed-target", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationCleanupSourceVolume      = Operation{ID: "environmentMigrationCleanupSourceVolume", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/staging/{migrationresource}/volume-cleanup-source", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationCleanupTargetVolume      = Operation{ID: "environmentMigrationCleanupTargetVolume", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/staging/{migrationresource}/volume-cleanup-target", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationExportVolume             = Operation{ID: "environmentMigrationExportVolume", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/staging/{migrationresource}/volume-export", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationFinalRestoreVolume       = Operation{ID: "environmentMigrationFinalRestoreVolume", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/staging/{migrationresource}/volume-final-restore", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationInspectApp               = Operation{ID: "environmentMigrationInspectApp", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/staging/{migrationresource}/app-inspect", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationReadTarget               = Operation{ID: "environmentMigrationReadTarget", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/recovery/{migrationresource}/target-read", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationRestoreVolume            = Operation{ID: "environmentMigrationRestoreVolume", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/staging/{migrationresource}/volume-restore", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationStageApp                 = Operation{ID: "environmentMigrationStageApp", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/staging/{migrationresource}/app-stage", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationTrafficEdgeRead          = Operation{ID: "environmentMigrationTrafficEdgeRead", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/traffic/{migrationhost}/edge-read", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationTrafficInstructions      = Operation{ID: "environmentMigrationTrafficInstructions", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/traffic/{migrationhost}/instructions", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationTrafficProviderApply     = Operation{ID: "environmentMigrationTrafficProviderApply", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/traffic/{migrationhost}/provider-apply", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationTrafficProviderOptions   = Operation{ID: "environmentMigrationTrafficProviderOptions", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/traffic/{migrationhost}/provider-options", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationTrafficProviderRead      = Operation{ID: "environmentMigrationTrafficProviderRead", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/traffic/{migrationhost}/provider-read", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationTrafficReadBack          = Operation{ID: "environmentMigrationTrafficReadBack", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/traffic/{migrationhost}/read-back", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationTrafficReadDNS           = Operation{ID: "environmentMigrationTrafficReadDNS", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/traffic/{migrationhost}/dns-read", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationTrafficStage             = Operation{ID: "environmentMigrationTrafficStage", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/traffic/{migrationhost}/stage", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationVerifySource             = Operation{ID: "environmentMigrationVerifySource", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/recovery/{migrationresource}/verify-source", Scope: "operate", Approval: true}
+	OpEnvironmentMigrationVerifyTarget             = Operation{ID: "environmentMigrationVerifyTarget", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/recovery/{migrationresource}/verify-target", Scope: "operate", Approval: true}
+	OpEvaluateDatabaseResidency                    = Operation{ID: "evaluateDatabaseResidency", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/residency-evaluation", Scope: "read", Approval: false}
+	OpEvaluateReleaseDecision                      = Operation{ID: "evaluateReleaseDecision", Method: "POST", Path: "/orgs/{org}/environments/{env}/deployments/{deployment}/release-decision", Scope: "deploy", Approval: false}
+	OpExportSarif                                  = Operation{ID: "exportSarif", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/sarif", Scope: "read", Approval: false}
+	OpExtendBranchEnvironment                      = Operation{ID: "extendBranchEnvironment", Method: "POST", Path: "/orgs/{org}/branch-environments/{env}/extend", Scope: "operate", Approval: false}
+	OpExtendSandbox                                = Operation{ID: "extendSandbox", Method: "POST", Path: "/orgs/{org}/sandboxes/{sandbox}/extend", Scope: "deploy", Approval: false}
+	OpGetAcmeDelegation                            = Operation{ID: "getAcmeDelegation", Method: "GET", Path: "/orgs/{org}/acme-delegations/{acmezone}", Scope: "read", Approval: false}
+	OpGetAiSettings                                = Operation{ID: "getAiSettings", Method: "GET", Path: "/orgs/{org}/ai", Scope: "read", Approval: false}
+	OpGetAlertMute                                 = Operation{ID: "getAlertMute", Method: "GET", Path: "/orgs/{org}/alert-mutes/{mute}", Scope: "read", Approval: false}
+	OpGetAlertWebhook                              = Operation{ID: "getAlertWebhook", Method: "GET", Path: "/orgs/{org}/alert-webhooks/{webhook}", Scope: "read", Approval: false}
+	OpGetAutopilotSettings                         = Operation{ID: "getAutopilotSettings", Method: "GET", Path: "/orgs/{org}/environments/{env}/autopilot", Scope: "read", Approval: false}
+	OpGetAwsDatabasePrimaryFence                   = Operation{ID: "getAwsDatabasePrimaryFence", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/aws-fence", Scope: "read", Approval: false}
+	OpGetAwsDatabaseRouteChange                    = Operation{ID: "getAwsDatabaseRouteChange", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/connections/{dbconnection}/aws-route-changes/{dbroutechange}", Scope: "read", Approval: false}
+	OpGetAzureDatabasePeeringChange                = Operation{ID: "getAzureDatabasePeeringChange", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/connections/{dbconnection}/azure-peering-changes/{dbroutechange}", Scope: "read", Approval: false}
+	OpGetBackupEncryption                          = Operation{ID: "getBackupEncryption", Method: "GET", Path: "/orgs/{org}/backup-encryption", Scope: "read", Approval: false}
+	OpGetBackupKms                                 = Operation{ID: "getBackupKms", Method: "GET", Path: "/orgs/{org}/backup-encryption/kms", Scope: "read", Approval: false}
+	OpGetBaseSpec                                  = Operation{ID: "getBaseSpec", Method: "GET", Path: "/orgs/{org}/projects/{project}/services/{name}/spec", Scope: "read", Approval: false}
+	OpGetBranchEnvironmentLimit                    = Operation{ID: "getBranchEnvironmentLimit", Method: "GET", Path: "/orgs/{org}/branch-environments/limits", Scope: "read", Approval: false}
+	OpGetBranchEnvironments                        = Operation{ID: "getBranchEnvironments", Method: "GET", Path: "/orgs/{org}/projects/{project}/branch-environments", Scope: "read", Approval: false}
+	OpGetByok                                      = Operation{ID: "getByok", Method: "GET", Path: "/orgs/{org}/byok", Scope: "read", Approval: false}
+	OpGetChangeSet                                 = Operation{ID: "getChangeSet", Method: "GET", Path: "/orgs/{org}/change-sets/{cs}", Scope: "read", Approval: false}
+	OpGetCiLink                                    = Operation{ID: "getCiLink", Method: "GET", Path: "/orgs/{org}/ci/links/{cilink}", Scope: "read", Approval: false}
+	OpGetCiManageRequest                           = Operation{ID: "getCiManageRequest", Method: "GET", Path: "/orgs/{org}/ci/manage-requests/{cimanagerequest}", Scope: "read", Approval: false}
+	OpGetCloudConnection                           = Operation{ID: "getCloudConnection", Method: "GET", Path: "/orgs/{org}/cloud-connections/{cloudconnection}", Scope: "read", Approval: false}
+	OpGetCloudConnectionOptions                    = Operation{ID: "getCloudConnectionOptions", Method: "GET", Path: "/orgs/{org}/cloud-connections/{cloudconnection}/options", Scope: "read", Approval: false}
+	OpGetCloudServer                               = Operation{ID: "getCloudServer", Method: "GET", Path: "/orgs/{org}/cloud-servers/{cloudserver}", Scope: "read", Approval: false}
+	OpGetComplianceChangeGate                      = Operation{ID: "getComplianceChangeGate", Method: "GET", Path: "/orgs/{org}/compliance/change/environments/{env}", Scope: "read", Approval: false}
+	OpGetComplianceCodeGate                        = Operation{ID: "getComplianceCodeGate", Method: "GET", Path: "/orgs/{org}/compliance/code/environments/{env}", Scope: "read", Approval: false}
+	OpGetComplianceControl                         = Operation{ID: "getComplianceControl", Method: "GET", Path: "/orgs/{org}/compliance/controls/{compliancecontrol}", Scope: "read", Approval: false}
+	OpGetComplianceException                       = Operation{ID: "getComplianceException", Method: "GET", Path: "/orgs/{org}/compliance/exceptions/{complianceexception}", Scope: "read", Approval: false}
+	OpGetComplianceResidency                       = Operation{ID: "getComplianceResidency", Method: "GET", Path: "/orgs/{org}/compliance/residency", Scope: "read", Approval: false}
+	OpGetComplianceSettings                        = Operation{ID: "getComplianceSettings", Method: "GET", Path: "/orgs/{org}/compliance/settings", Scope: "read", Approval: false}
+	OpGetConfigFile                                = Operation{ID: "getConfigFile", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/config-file", Scope: "read", Approval: false}
+	OpGetCron                                      = Operation{ID: "getCron", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/crons/{cron}", Scope: "read", Approval: false}
+	OpGetDataPolicy                                = Operation{ID: "getDataPolicy", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/data-policy", Scope: "read", Approval: false}
+	OpGetDatabase                                  = Operation{ID: "getDatabase", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}", Scope: "read", Approval: false}
+	OpGetDatabaseAssuranceResult                   = Operation{ID: "getDatabaseAssuranceResult", Method: "GET", Path: "/orgs/{org}/database-assurance/{dbassurance}", Scope: "read", Approval: false}
+	OpGetDatabaseAudit                             = Operation{ID: "getDatabaseAudit", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/audit", Scope: "read", Approval: false}
+	OpGetDatabaseAzureVolumeGrowth                 = Operation{ID: "getDatabaseAzureVolumeGrowth", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/azure-volume-growth/{dbroutechange}", Scope: "read", Approval: false}
+	OpGetDatabaseBackupReplicas                    = Operation{ID: "getDatabaseBackupReplicas", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/backup-replicas", Scope: "read", Approval: false}
+	OpGetDatabaseCA                                = Operation{ID: "getDatabaseCA", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/tls/ca", Scope: "read", Approval: false}
+	OpGetDatabaseChange                            = Operation{ID: "getDatabaseChange", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/changes/{change}", Scope: "read", Approval: false}
+	OpGetDatabaseConnection                        = Operation{ID: "getDatabaseConnection", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/connection/{job}", Scope: "read", Approval: false}
+	OpGetDatabaseConnectionIntent                  = Operation{ID: "getDatabaseConnectionIntent", Method: "GET", Path: "/orgs/{org}/database-connections/{dbconnection}", Scope: "read", Approval: false}
+	OpGetDatabaseCredentials                       = Operation{ID: "getDatabaseCredentials", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/credentials/reveal/{job}", Scope: "read", Approval: false}
+	OpGetDatabaseEbsGrowth                         = Operation{ID: "getDatabaseEbsGrowth", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/ebs-growth/{dbroutechange}", Scope: "read", Approval: false}
+	OpGetDatabaseEngineCapability                  = Operation{ID: "getDatabaseEngineCapability", Method: "GET", Path: "/orgs/{org}/database-capabilities/{dbcapability}", Scope: "read", Approval: false}
+	OpGetDatabaseEvidence                          = Operation{ID: "getDatabaseEvidence", Method: "GET", Path: "/orgs/{org}/database-evidence/{dbevidence}", Scope: "read", Approval: false}
+	OpGetDatabaseExternal                          = Operation{ID: "getDatabaseExternal", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/external", Scope: "read", Approval: false}
+	OpGetDatabaseGcpVolumeGrowth                   = Operation{ID: "getDatabaseGcpVolumeGrowth", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/gcp-volume-growth/{dbroutechange}", Scope: "read", Approval: false}
+	OpGetDatabaseHetznerVolumeGrowth               = Operation{ID: "getDatabaseHetznerVolumeGrowth", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/hetzner-volume-growth/{dbroutechange}", Scope: "read", Approval: false}
+	OpGetDatabaseImportHandoff                     = Operation{ID: "getDatabaseImportHandoff", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/import-handoff", Scope: "read", Approval: false}
+	OpGetDatabaseImportUpload                      = Operation{ID: "getDatabaseImportUpload", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/import-uploads/{upload}", Scope: "read", Approval: false}
+	OpGetDatabaseLogin                             = Operation{ID: "getDatabaseLogin", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/logins/{login}", Scope: "read", Approval: false}
+	OpGetDatabaseMigrationCutover                  = Operation{ID: "getDatabaseMigrationCutover", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/migrations/{dbmigration}/cutover", Scope: "read", Approval: false}
+	OpGetDatabaseMigrationIntent                   = Operation{ID: "getDatabaseMigrationIntent", Method: "GET", Path: "/orgs/{org}/database-migrations/{dbmigration}", Scope: "read", Approval: false}
+	OpGetDatabaseOptions                           = Operation{ID: "getDatabaseOptions", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/options", Scope: "read", Approval: false}
+	OpGetDatabasePoolers                           = Operation{ID: "getDatabasePoolers", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/poolers", Scope: "read", Approval: false}
+	OpGetDatabasePower                             = Operation{ID: "getDatabasePower", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/power", Scope: "read", Approval: false}
+	OpGetDatabasePreload                           = Operation{ID: "getDatabasePreload", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/preload", Scope: "read", Approval: false}
+	OpGetDatabaseProtectionPolicy                  = Operation{ID: "getDatabaseProtectionPolicy", Method: "GET", Path: "/orgs/{org}/database-protection-policies/{dbprotection}", Scope: "read", Approval: false}
+	OpGetDatabaseQueryResult                       = Operation{ID: "getDatabaseQueryResult", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/query/{job}", Scope: "read", Approval: false}
+	OpGetDatabaseRelayAllocation                   = Operation{ID: "getDatabaseRelayAllocation", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/connections/{dbconnection}/relay-allocation", Scope: "read", Approval: false}
+	OpGetDatabaseReplica                           = Operation{ID: "getDatabaseReplica", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica", Scope: "read", Approval: false}
+	OpGetDatabaseResidencyPolicy                   = Operation{ID: "getDatabaseResidencyPolicy", Method: "GET", Path: "/orgs/{org}/database-residency-policies/{dbresidencypolicy}", Scope: "read", Approval: false}
+	OpGetDatabaseRetention                         = Operation{ID: "getDatabaseRetention", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/retention", Scope: "read", Approval: false}
+	OpGetDatabaseRotation                          = Operation{ID: "getDatabaseRotation", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/rotation", Scope: "read", Approval: false}
+	OpGetDatabaseSchema                            = Operation{ID: "getDatabaseSchema", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/schema", Scope: "read", Approval: false}
+	OpGetDatabaseSession                           = Operation{ID: "getDatabaseSession", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/browse/session", Scope: "read", Approval: false}
+	OpGetDatabaseSite                              = Operation{ID: "getDatabaseSite", Method: "GET", Path: "/orgs/{org}/database-sites/{dbsite}", Scope: "read", Approval: false}
+	OpGetDatabaseTopologyIntent                    = Operation{ID: "getDatabaseTopologyIntent", Method: "GET", Path: "/orgs/{org}/database-topologies/{dbtopology}", Scope: "read", Approval: false}
+	OpGetDatabaseVolume                            = Operation{ID: "getDatabaseVolume", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/volume", Scope: "read", Approval: false}
+	OpGetDatabaseVolumeKey                         = Operation{ID: "getDatabaseVolumeKey", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/volume/key", Scope: "read", Approval: false}
+	OpGetDatabaseVulnerabilities                   = Operation{ID: "getDatabaseVulnerabilities", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/vulnerabilities", Scope: "read", Approval: false}
+	OpGetDeployRule                                = Operation{ID: "getDeployRule", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/deploy-rule", Scope: "read", Approval: false}
+	OpGetDeployment                                = Operation{ID: "getDeployment", Method: "GET", Path: "/orgs/{org}/deployments/{deployment}", Scope: "read", Approval: false}
+	OpGetDnsConnection                             = Operation{ID: "getDnsConnection", Method: "GET", Path: "/orgs/{org}/dns-connections/{dnsconn}", Scope: "read", Approval: false}
+	OpGetDomainRules                               = Operation{ID: "getDomainRules", Method: "GET", Path: "/orgs/{org}/domains/{host}/rules", Scope: "read", Approval: false}
+	OpGetDrillSchedule                             = Operation{ID: "getDrillSchedule", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/drills", Scope: "read", Approval: false}
+	OpGetEffectiveConfigStatus                     = Operation{ID: "getEffectiveConfigStatus", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/env/status", Scope: "read", Approval: false}
+	OpGetEmergencyDatabasePromotion                = Operation{ID: "getEmergencyDatabasePromotion", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/emergency-promotion", Scope: "read", Approval: false}
+	OpGetEnrollmentTokenStatus                     = Operation{ID: "getEnrollmentTokenStatus", Method: "GET", Path: "/orgs/{org}/enroll-tokens/{enrtoken}", Scope: "read", Approval: false}
+	OpGetEnv                                       = Operation{ID: "getEnv", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/env", Scope: "read", Approval: false}
+	OpGetEnvironmentCloudServerRequest             = Operation{ID: "getEnvironmentCloudServerRequest", Method: "GET", Path: "/orgs/{org}/environments/{env}/cloud-server-requests/{cloudrequest}", Scope: "read", Approval: false}
+	OpGetEnvironmentMigration                      = Operation{ID: "getEnvironmentMigration", Method: "GET", Path: "/orgs/{org}/environments/{env}/migrations/{migration}", Scope: "read", Approval: false}
+	OpGetEnvironmentMigrationApprovalOptions       = Operation{ID: "getEnvironmentMigrationApprovalOptions", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/workflow/approval-options", Scope: "operate", Approval: false}
+	OpGetEnvironmentMigrationDatabasePreflight     = Operation{ID: "getEnvironmentMigrationDatabasePreflight", Method: "GET", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/databases/{migrationresource}/preflight", Scope: "read", Approval: false}
+	OpGetEnvironmentMigrationInventory             = Operation{ID: "getEnvironmentMigrationInventory", Method: "GET", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/inventory", Scope: "read", Approval: false}
+	OpGetEnvironmentMigrationInventoryIssuance     = Operation{ID: "getEnvironmentMigrationInventoryIssuance", Method: "GET", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/inventory-issuance", Scope: "read", Approval: false}
+	OpGetEnvironmentMigrationRetirementReview      = Operation{ID: "getEnvironmentMigrationRetirementReview", Method: "GET", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/retirement-review", Scope: "read", Approval: false}
+	OpGetEnvironmentMigrationReview                = Operation{ID: "getEnvironmentMigrationReview", Method: "GET", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/workflow/review-requests/{migrationreview}", Scope: "read", Approval: false}
+	OpGetEnvironmentMigrationStaging               = Operation{ID: "getEnvironmentMigrationStaging", Method: "GET", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/staging/{migrationresource}", Scope: "read", Approval: false}
+	OpGetEnvironmentMigrationWorkflow              = Operation{ID: "getEnvironmentMigrationWorkflow", Method: "GET", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/workflow", Scope: "read", Approval: false}
+	OpGetEnvironmentTemplate                       = Operation{ID: "getEnvironmentTemplate", Method: "GET", Path: "/orgs/{org}/projects/{project}/templates/{etp}", Scope: "read", Approval: false}
+	OpGetGcpDatabasePeeringChange                  = Operation{ID: "getGcpDatabasePeeringChange", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/connections/{dbconnection}/gcp-peering-changes/{dbroutechange}", Scope: "read", Approval: false}
+	OpGetHaCluster                                 = Operation{ID: "getHaCluster", Method: "GET", Path: "/orgs/{org}/ha-clusters/{env}/{db}", Scope: "read", Approval: false}
+	OpGetHistoricalRollbackReview                  = Operation{ID: "getHistoricalRollbackReview", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/rollback-history/{review}", Scope: "read", Approval: false}
+	OpGetHostDatabaseFence                         = Operation{ID: "getHostDatabaseFence", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/host-fence", Scope: "read", Approval: false}
+	OpGetInspection                                = Operation{ID: "getInspection", Method: "GET", Path: "/orgs/{org}/environments/{env}/inspections/{inspection}", Scope: "read", Approval: false}
+	OpGetInvitation                                = Operation{ID: "getInvitation", Method: "GET", Path: "/orgs/{org}/invitations/{invitation}", Scope: "read", Approval: false}
+	OpGetJob                                       = Operation{ID: "getJob", Method: "GET", Path: "/orgs/{org}/jobs/{job}", Scope: "read", Approval: false}
+	OpGetLogDrain                                  = Operation{ID: "getLogDrain", Method: "GET", Path: "/orgs/{org}/log-drains/{drain}", Scope: "read", Approval: false}
+	OpGetLogRetention                              = Operation{ID: "getLogRetention", Method: "GET", Path: "/orgs/{org}/log-retention/{agent}", Scope: "read", Approval: false}
+	OpGetLogs                                      = Operation{ID: "getLogs", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/logs/{job}", Scope: "read", Approval: false}
+	OpGetMe                                        = Operation{ID: "getMe", Method: "GET", Path: "/me", Scope: "read", Approval: false}
+	OpGetMember                                    = Operation{ID: "getMember", Method: "GET", Path: "/orgs/{org}/members/{user}", Scope: "read", Approval: false}
+	OpGetMemberAccess                              = Operation{ID: "getMemberAccess", Method: "GET", Path: "/orgs/{org}/members/{user}/access", Scope: "read", Approval: false}
+	OpGetMemberRequest                             = Operation{ID: "getMemberRequest", Method: "GET", Path: "/orgs/{org}/member-requests/{request}", Scope: "read", Approval: false}
+	OpGetNetworkEnvironmentKey                     = Operation{ID: "getNetworkEnvironmentKey", Method: "GET", Path: "/orgs/{org}/environments/{env}/key", Scope: "read", Approval: false}
+	OpGetNetworkMesh                               = Operation{ID: "getNetworkMesh", Method: "GET", Path: "/orgs/{org}/environments/{env}/mesh", Scope: "read", Approval: false}
+	OpGetNetworkServer                             = Operation{ID: "getNetworkServer", Method: "GET", Path: "/orgs/{org}/servers/{agent}/network", Scope: "read", Approval: false}
+	OpGetNetworkServiceEgress                      = Operation{ID: "getNetworkServiceEgress", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/egress", Scope: "read", Approval: false}
+	OpGetNetworkServiceRules                       = Operation{ID: "getNetworkServiceRules", Method: "GET", Path: "/orgs/{org}/environments/{env}/service-rules", Scope: "read", Approval: false}
+	OpGetPostgresFailback                          = Operation{ID: "getPostgresFailback", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/failback", Scope: "read", Approval: false}
+	OpGetPreviewLimits                             = Operation{ID: "getPreviewLimits", Method: "GET", Path: "/orgs/{org}/previews/limits", Scope: "read", Approval: false}
+	OpGetPreviewSettings                           = Operation{ID: "getPreviewSettings", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/previews", Scope: "read", Approval: false}
+	OpGetProject                                   = Operation{ID: "getProject", Method: "GET", Path: "/orgs/{org}/projects/{project}", Scope: "read", Approval: false}
+	OpGetProtection                                = Operation{ID: "getProtection", Method: "GET", Path: "/orgs/{org}/environments/{env}/protection", Scope: "read", Approval: false}
+	OpGetRabbitCluster                             = Operation{ID: "getRabbitCluster", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/rabbit-cluster", Scope: "read", Approval: false}
+	OpGetRegistryCredential                        = Operation{ID: "getRegistryCredential", Method: "GET", Path: "/orgs/{org}/registries/credentials/{credential}", Scope: "read", Approval: false}
+	OpGetRehearsalSchedule                         = Operation{ID: "getRehearsalSchedule", Method: "GET", Path: "/orgs/{org}/environments/{env}/rehearsal-schedules/{schedule}", Scope: "read", Approval: false}
+	OpGetReleaseDecision                           = Operation{ID: "getReleaseDecision", Method: "GET", Path: "/orgs/{org}/environments/{env}/deployments/{deployment}/release-decision", Scope: "read", Approval: false}
+	OpGetReleaseRehearsal                          = Operation{ID: "getReleaseRehearsal", Method: "GET", Path: "/orgs/{org}/environments/{env}/deployments/{deployment}/rehearsals/{rehearsal}", Scope: "read", Approval: false}
+	OpGetReplicaSet                                = Operation{ID: "getReplicaSet", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/replica-set", Scope: "read", Approval: false}
+	OpGetRepository                                = Operation{ID: "getRepository", Method: "GET", Path: "/orgs/{org}/environments/{env}/repositories/{repository}", Scope: "read", Approval: false}
+	OpGetReseal                                    = Operation{ID: "getReseal", Method: "GET", Path: "/orgs/{org}/environments/{env}/reseal", Scope: "read", Approval: false}
+	OpGetResolvedConfig                            = Operation{ID: "getResolvedConfig", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/env/resolved", Scope: "read", Approval: false}
+	OpGetSandbox                                   = Operation{ID: "getSandbox", Method: "GET", Path: "/orgs/{org}/sandboxes/{sandbox}", Scope: "read", Approval: false}
+	OpGetSandboxSettings                           = Operation{ID: "getSandboxSettings", Method: "GET", Path: "/orgs/{org}/sandboxes/settings", Scope: "read", Approval: false}
+	OpGetScanGate                                  = Operation{ID: "getScanGate", Method: "GET", Path: "/orgs/{org}/environments/{env}/scan-gate", Scope: "read", Approval: false}
+	OpGetScim                                      = Operation{ID: "getScim", Method: "GET", Path: "/orgs/{org}/scim", Scope: "read", Approval: false}
+	OpGetSecretSource                              = Operation{ID: "getSecretSource", Method: "GET", Path: "/orgs/{org}/secret-sources/{source}", Scope: "read", Approval: false}
+	OpGetServerSettings                            = Operation{ID: "getServerSettings", Method: "GET", Path: "/orgs/{org}/servers/{agent}/settings", Scope: "read", Approval: false}
+	OpGetServerUpdatePolicy                        = Operation{ID: "getServerUpdatePolicy", Method: "GET", Path: "/orgs/{org}/servers/{agent}/update-policy", Scope: "read", Approval: false}
+	OpGetService                                   = Operation{ID: "getService", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}", Scope: "read", Approval: false}
+	OpGetServiceBuild                              = Operation{ID: "getServiceBuild", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/pipeline", Scope: "read", Approval: false}
+	OpGetServiceBuilder                            = Operation{ID: "getServiceBuilder", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/builder", Scope: "read", Approval: false}
+	OpGetServiceScale                              = Operation{ID: "getServiceScale", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/scale", Scope: "read", Approval: false}
+	OpGetServiceSpec                               = Operation{ID: "getServiceSpec", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/spec", Scope: "read", Approval: false}
+	OpGetServiceVolumes                            = Operation{ID: "getServiceVolumes", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/volumes", Scope: "read", Approval: false}
+	OpGetSharedConfig                              = Operation{ID: "getSharedConfig", Method: "GET", Path: "/orgs/{org}/config-groups/{group}", Scope: "manage", Approval: false}
+	OpGetSharedConfigReseal                        = Operation{ID: "getSharedConfigReseal", Method: "GET", Path: "/orgs/{org}/config-groups/{group}/reseal", Scope: "manage", Approval: false}
+	OpGetSharedConfigRollout                       = Operation{ID: "getSharedConfigRollout", Method: "GET", Path: "/orgs/{org}/config-groups/{group}/rollout", Scope: "manage", Approval: false}
+	OpGetSourceImport                              = Operation{ID: "getSourceImport", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/source-imports/{import}", Scope: "read", Approval: false}
+	OpGetSso                                       = Operation{ID: "getSso", Method: "GET", Path: "/orgs/{org}/sso", Scope: "read", Approval: false}
+	OpGetSsoConnection                             = Operation{ID: "getSsoConnection", Method: "GET", Path: "/orgs/{org}/sso/connections/{connection}", Scope: "read", Approval: false}
+	OpGetStatusDomain                              = Operation{ID: "getStatusDomain", Method: "GET", Path: "/orgs/{org}/status-page/domains/{host}", Scope: "read", Approval: false}
+	OpGetStatusMaintenance                         = Operation{ID: "getStatusMaintenance", Method: "GET", Path: "/orgs/{org}/status-page/maintenance/{maintenance}", Scope: "read", Approval: false}
+	OpGetStatusPage                                = Operation{ID: "getStatusPage", Method: "GET", Path: "/orgs/{org}/status-page", Scope: "read", Approval: false}
+	OpGetStatusWebhook                             = Operation{ID: "getStatusWebhook", Method: "GET", Path: "/orgs/{org}/status-page/webhooks/{statuswebhook}", Scope: "read", Approval: false}
+	OpGetTemplate                                  = Operation{ID: "getTemplate", Method: "GET", Path: "/orgs/{org}/templates/{template}", Scope: "read", Approval: false}
+	OpGetTemplateStack                             = Operation{ID: "getTemplateStack", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/template", Scope: "read", Approval: false}
+	OpGetTemplateUpgrade                           = Operation{ID: "getTemplateUpgrade", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/template/upgrade", Scope: "read", Approval: false}
+	OpGetTwoPersonPolicy                           = Operation{ID: "getTwoPersonPolicy", Method: "GET", Path: "/orgs/{org}/policy", Scope: "read", Approval: false}
+	OpGetUpCloudDatabasePrimaryFence               = Operation{ID: "getUpCloudDatabasePrimaryFence", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/upcloud-fence", Scope: "read", Approval: false}
+	OpGetVolume                                    = Operation{ID: "getVolume", Method: "GET", Path: "/orgs/{org}/volumes/{env}/{vol}", Scope: "read", Approval: false}
+	OpGrowDatabaseVolume                           = Operation{ID: "growDatabaseVolume", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/volume/grow", Scope: "operate", Approval: true}
+	OpGrowHaMemory                                 = Operation{ID: "growHaMemory", Method: "POST", Path: "/orgs/{org}/ha-clusters/{env}/{db}/memory", Scope: "manage", Approval: true}
+	OpGrowHaStorage                                = Operation{ID: "growHaStorage", Method: "POST", Path: "/orgs/{org}/ha-clusters/{env}/{db}/storage", Scope: "manage", Approval: true}
+	OpHoldTemplateStack                            = Operation{ID: "holdTemplateStack", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/template/hold", Scope: "deploy", Approval: false}
+	OpImportBuildSecrets                           = Operation{ID: "importBuildSecrets", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/build-secrets/import", Scope: "manage", Approval: false}
+	OpImportDatabaseDump                           = Operation{ID: "importDatabaseDump", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/import", Scope: "operate", Approval: true}
+	OpImportDatabaseImportUpload                   = Operation{ID: "importDatabaseImportUpload", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/import-uploads/{upload}/import", Scope: "operate", Approval: true}
+	OpImportEnvironmentVariables                   = Operation{ID: "importEnvironmentVariables", Method: "POST", Path: "/orgs/{org}/environments/{env}/variables/import", Scope: "manage", Approval: false}
+	OpImportProjectVariables                       = Operation{ID: "importProjectVariables", Method: "POST", Path: "/orgs/{org}/projects/{project}/variables/import", Scope: "manage", Approval: false}
+	OpLeaveByok                                    = Operation{ID: "leaveByok", Method: "POST", Path: "/orgs/{org}/byok/leave", Scope: "manage", Approval: true}
+	OpLinkDatabase                                 = Operation{ID: "linkDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/links", Scope: "manage", Approval: false}
+	OpLinkDatabaseReplica                          = Operation{ID: "linkDatabaseReplica", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/replica/links", Scope: "manage", Approval: false}
+	OpLinkHaCluster                                = Operation{ID: "linkHaCluster", Method: "POST", Path: "/orgs/{org}/ha-clusters/{env}/{db}/links", Scope: "manage", Approval: false}
+	OpLinkRabbitCluster                            = Operation{ID: "linkRabbitCluster", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/rabbit-cluster/links", Scope: "manage", Approval: false}
+	OpLinkReplicaSet                               = Operation{ID: "linkReplicaSet", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/replica-set/links", Scope: "manage", Approval: false}
+	OpListAcmeDelegations                          = Operation{ID: "listAcmeDelegations", Method: "GET", Path: "/orgs/{org}/acme-delegations", Scope: "read", Approval: false}
+	OpListAlerts                                   = Operation{ID: "listAlerts", Method: "GET", Path: "/orgs/{org}/alerts", Scope: "read", Approval: false}
+	OpListChannels                                 = Operation{ID: "listChannels", Method: "GET", Path: "/orgs/{org}/notification-channels", Scope: "read", Approval: false}
+	OpListCiLinks                                  = Operation{ID: "listCiLinks", Method: "GET", Path: "/orgs/{org}/ci/links", Scope: "read", Approval: false}
+	OpListCloudConnections                         = Operation{ID: "listCloudConnections", Method: "GET", Path: "/orgs/{org}/cloud-connections", Scope: "read", Approval: false}
+	OpListCloudServers                             = Operation{ID: "listCloudServers", Method: "GET", Path: "/orgs/{org}/cloud-servers", Scope: "read", Approval: false}
+	OpListCodeFindings                             = Operation{ID: "listCodeFindings", Method: "GET", Path: "/orgs/{org}/compliance/code/findings", Scope: "read", Approval: false}
+	OpListCrons                                    = Operation{ID: "listCrons", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/crons", Scope: "read", Approval: false}
+	OpListCustomerVexDocuments                     = Operation{ID: "listCustomerVexDocuments", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/customer-vex", Scope: "read", Approval: false}
+	OpListCustomerVexIssuers                       = Operation{ID: "listCustomerVexIssuers", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/customer-vex-issuers", Scope: "read", Approval: false}
+	OpListDatabaseAssuranceResults                 = Operation{ID: "listDatabaseAssuranceResults", Method: "GET", Path: "/orgs/{org}/database-assurance", Scope: "read", Approval: false}
+	OpListDatabaseChanges                          = Operation{ID: "listDatabaseChanges", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/changes", Scope: "read", Approval: false}
+	OpListDatabaseConnectionIntents                = Operation{ID: "listDatabaseConnectionIntents", Method: "GET", Path: "/orgs/{org}/database-connections", Scope: "read", Approval: false}
+	OpListDatabaseEngineCapabilities               = Operation{ID: "listDatabaseEngineCapabilities", Method: "GET", Path: "/orgs/{org}/database-capabilities", Scope: "read", Approval: false}
+	OpListDatabaseEvidence                         = Operation{ID: "listDatabaseEvidence", Method: "GET", Path: "/orgs/{org}/database-evidence", Scope: "read", Approval: false}
+	OpListDatabaseImportUploads                    = Operation{ID: "listDatabaseImportUploads", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/import-uploads", Scope: "read", Approval: false}
+	OpListDatabaseLogins                           = Operation{ID: "listDatabaseLogins", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/logins", Scope: "read", Approval: false}
+	OpListDatabaseMigrationIntents                 = Operation{ID: "listDatabaseMigrationIntents", Method: "GET", Path: "/orgs/{org}/database-migrations", Scope: "read", Approval: false}
+	OpListDatabaseProtectionPolicies               = Operation{ID: "listDatabaseProtectionPolicies", Method: "GET", Path: "/orgs/{org}/database-protection-policies", Scope: "read", Approval: false}
+	OpListDatabaseResidencyPolicies                = Operation{ID: "listDatabaseResidencyPolicies", Method: "GET", Path: "/orgs/{org}/database-residency-policies", Scope: "read", Approval: false}
+	OpListDatabaseSites                            = Operation{ID: "listDatabaseSites", Method: "GET", Path: "/orgs/{org}/database-sites", Scope: "read", Approval: false}
+	OpListDatabaseTopologyIntents                  = Operation{ID: "listDatabaseTopologyIntents", Method: "GET", Path: "/orgs/{org}/database-topologies", Scope: "read", Approval: false}
+	OpListDatabases                                = Operation{ID: "listDatabases", Method: "GET", Path: "/orgs/{org}/databases", Scope: "read", Approval: false}
+	OpListDeployments                              = Operation{ID: "listDeployments", Method: "GET", Path: "/orgs/{org}/deployments", Scope: "read", Approval: false}
+	OpListDnsConnections                           = Operation{ID: "listDnsConnections", Method: "GET", Path: "/orgs/{org}/dns-connections", Scope: "read", Approval: false}
+	OpListDomains                                  = Operation{ID: "listDomains", Method: "GET", Path: "/orgs/{org}/domains", Scope: "read", Approval: false}
+	OpListEnvironmentMigrations                    = Operation{ID: "listEnvironmentMigrations", Method: "GET", Path: "/orgs/{org}/environments/{env}/migrations", Scope: "read", Approval: false}
+	OpListEnvironmentTemplates                     = Operation{ID: "listEnvironmentTemplates", Method: "GET", Path: "/orgs/{org}/projects/{project}/templates", Scope: "read", Approval: false}
+	OpListEnvironmentVariables                     = Operation{ID: "listEnvironmentVariables", Method: "GET", Path: "/orgs/{org}/environments/{env}/variables", Scope: "read", Approval: false}
+	OpListEnvironments                             = Operation{ID: "listEnvironments", Method: "GET", Path: "/orgs/{org}/environments", Scope: "read", Approval: false}
+	OpListHaClusterPlacements                      = Operation{ID: "listHaClusterPlacements", Method: "GET", Path: "/orgs/{org}/ha-clusters", Scope: "read", Approval: false}
+	OpListHolds                                    = Operation{ID: "listHolds", Method: "GET", Path: "/orgs/{org}/environments/{env}/holds", Scope: "read", Approval: false}
+	OpListInspections                              = Operation{ID: "listInspections", Method: "GET", Path: "/orgs/{org}/environments/{env}/inspections", Scope: "read", Approval: false}
+	OpListLogDrains                                = Operation{ID: "listLogDrains", Method: "GET", Path: "/orgs/{org}/log-drains", Scope: "read", Approval: false}
+	OpListMemberPasskeys                           = Operation{ID: "listMemberPasskeys", Method: "GET", Path: "/orgs/{org}/members/{user}/passkeys", Scope: "read", Approval: false}
+	OpListMembers                                  = Operation{ID: "listMembers", Method: "GET", Path: "/orgs/{org}/members", Scope: "read", Approval: false}
+	OpListOffsiteTargets                           = Operation{ID: "listOffsiteTargets", Method: "GET", Path: "/orgs/{org}/offsite-targets", Scope: "read", Approval: false}
+	OpListProjectMembers                           = Operation{ID: "listProjectMembers", Method: "GET", Path: "/orgs/{org}/projects/{project}/members", Scope: "read", Approval: false}
+	OpListProjectVariables                         = Operation{ID: "listProjectVariables", Method: "GET", Path: "/orgs/{org}/projects/{project}/variables", Scope: "read", Approval: false}
+	OpListProjects                                 = Operation{ID: "listProjects", Method: "GET", Path: "/orgs/{org}/projects", Scope: "read", Approval: false}
+	OpListRegistries                               = Operation{ID: "listRegistries", Method: "GET", Path: "/orgs/{org}/registries", Scope: "read", Approval: false}
+	OpListRehearsalSchedules                       = Operation{ID: "listRehearsalSchedules", Method: "GET", Path: "/orgs/{org}/environments/{env}/rehearsal-schedules", Scope: "read", Approval: false}
+	OpListRepositories                             = Operation{ID: "listRepositories", Method: "GET", Path: "/orgs/{org}/environments/{env}/repositories", Scope: "read", Approval: false}
+	OpListSandboxes                                = Operation{ID: "listSandboxes", Method: "GET", Path: "/orgs/{org}/sandboxes", Scope: "read", Approval: false}
+	OpListSecretSources                            = Operation{ID: "listSecretSources", Method: "GET", Path: "/orgs/{org}/secret-sources", Scope: "read", Approval: false}
+	OpListServers                                  = Operation{ID: "listServers", Method: "GET", Path: "/orgs/{org}/servers", Scope: "read", Approval: false}
+	OpListServices                                 = Operation{ID: "listServices", Method: "GET", Path: "/orgs/{org}/services", Scope: "read", Approval: false}
+	OpListSharedConfig                             = Operation{ID: "listSharedConfig", Method: "GET", Path: "/orgs/{org}/config-groups", Scope: "manage", Approval: false}
+	OpListSharedConfigAccess                       = Operation{ID: "listSharedConfigAccess", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/shared-config-access", Scope: "read", Approval: false}
+	OpListSharedConfigRevisions                    = Operation{ID: "listSharedConfigRevisions", Method: "GET", Path: "/orgs/{org}/config-groups/{group}/revisions", Scope: "manage", Approval: false}
+	OpListShares                                   = Operation{ID: "listShares", Method: "GET", Path: "/orgs/{org}/shares", Scope: "read", Approval: false}
+	OpListSourceConnections                        = Operation{ID: "listSourceConnections", Method: "GET", Path: "/orgs/{org}/source-connections", Scope: "read", Approval: false}
+	OpListSourceImports                            = Operation{ID: "listSourceImports", Method: "GET", Path: "/orgs/{org}/databases/{env}/{db}/source-imports", Scope: "read", Approval: false}
+	OpListStorageTargets                           = Operation{ID: "listStorageTargets", Method: "GET", Path: "/orgs/{org}/storage-targets", Scope: "read", Approval: false}
+	OpListTemplateStacks                           = Operation{ID: "listTemplateStacks", Method: "GET", Path: "/orgs/{org}/template-stacks", Scope: "read", Approval: false}
+	OpListTemplates                                = Operation{ID: "listTemplates", Method: "GET", Path: "/orgs/{org}/templates", Scope: "read", Approval: false}
+	OpMakeSourceImportLive                         = Operation{ID: "makeSourceImportLive", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/source-imports/{import}/live", Scope: "operate", Approval: true}
+	OpObserveDatabaseSite                          = Operation{ID: "observeDatabaseSite", Method: "POST", Path: "/orgs/{org}/database-sites/{dbsite}/observations", Scope: "operate", Approval: true}
+	OpObserveHostDatabaseFence                     = Operation{ID: "observeHostDatabaseFence", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/host-fence/observe", Scope: "operate", Approval: true}
+	OpOpenDatabaseSession                          = Operation{ID: "openDatabaseSession", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/browse/session", Scope: "operate", Approval: true}
+	OpOpenTemplateGate                             = Operation{ID: "openTemplateGate", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/template/open", Scope: "deploy", Approval: false}
+	OpPatchDatabase                                = Operation{ID: "patchDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/patch", Scope: "manage", Approval: true}
+	OpPauseRehearsalSchedule                       = Operation{ID: "pauseRehearsalSchedule", Method: "POST", Path: "/orgs/{org}/environments/{env}/rehearsal-schedules/{schedule}/pause", Scope: "deploy", Approval: false}
+	OpPlanBuildSecretImport                        = Operation{ID: "planBuildSecretImport", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/build-secrets/import", Scope: "read", Approval: false}
+	OpPlanCiConfigImport                           = Operation{ID: "planCiConfigImport", Method: "GET", Path: "/orgs/{org}/services/{env}/{name}/env/import-request", Scope: "read", Approval: false}
+	OpPlanConfigFile                               = Operation{ID: "planConfigFile", Method: "POST", Path: "/orgs/{org}/environments/{env}/config-file/plan", Scope: "read", Approval: false}
+	OpPlanDatabaseHaPlacement                      = Operation{ID: "planDatabaseHaPlacement", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/topologies/{dbtopology}/placement-plan", Scope: "read", Approval: false}
+	OpPlanEnvironmentVariableImport                = Operation{ID: "planEnvironmentVariableImport", Method: "GET", Path: "/orgs/{org}/environments/{env}/variables/import", Scope: "read", Approval: false}
+	OpPlanProjectVariableImport                    = Operation{ID: "planProjectVariableImport", Method: "GET", Path: "/orgs/{org}/projects/{project}/variables/import", Scope: "read", Approval: false}
+	OpPlanSharedConfigRecipients                   = Operation{ID: "planSharedConfigRecipients", Method: "POST", Path: "/orgs/{org}/config-groups/{group}/recipient-plan", Scope: "manage", Approval: false}
+	OpPlanStandaloneCompose                        = Operation{ID: "planStandaloneCompose", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/compose/plan", Scope: "manage", Approval: false}
+	OpPrepareConfigHandoff                         = Operation{ID: "prepareConfigHandoff", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/config-handoff", Scope: "deploy", Approval: false}
+	OpProbeDatabaseConnection                      = Operation{ID: "probeDatabaseConnection", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/connections/{dbconnection}/probes", Scope: "operate", Approval: true}
+	OpPromoteVolumeRestore                         = Operation{ID: "promoteVolumeRestore", Method: "POST", Path: "/orgs/{org}/volumes/{env}/{vol}/promote", Scope: "manage", Approval: true}
+	OpProvisionDatabaseHaPlacement                 = Operation{ID: "provisionDatabaseHaPlacement", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/topologies/{dbtopology}/provision", Scope: "operate", Approval: true}
+	OpPublishSharedConfig                          = Operation{ID: "publishSharedConfig", Method: "POST", Path: "/orgs/{org}/config-groups/{group}/publish", Scope: "manage", Approval: true}
+	OpPutCron                                      = Operation{ID: "putCron", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/crons/{cron}", Scope: "manage", Approval: true}
+	OpPutDatabaseAssuranceResult                   = Operation{ID: "putDatabaseAssuranceResult", Method: "PUT", Path: "/orgs/{org}/database-assurance/{dbassurance}", Scope: "manage", Approval: false}
+	OpPutDatabaseConnectionIntent                  = Operation{ID: "putDatabaseConnectionIntent", Method: "PUT", Path: "/orgs/{org}/database-connections/{dbconnection}", Scope: "manage", Approval: false}
+	OpPutDatabaseEngineCapability                  = Operation{ID: "putDatabaseEngineCapability", Method: "PUT", Path: "/orgs/{org}/database-capabilities/{dbcapability}", Scope: "manage", Approval: false}
+	OpPutDatabaseEvidence                          = Operation{ID: "putDatabaseEvidence", Method: "PUT", Path: "/orgs/{org}/database-evidence/{dbevidence}", Scope: "manage", Approval: false}
+	OpPutDatabaseMigrationIntent                   = Operation{ID: "putDatabaseMigrationIntent", Method: "PUT", Path: "/orgs/{org}/database-migrations/{dbmigration}", Scope: "manage", Approval: false}
+	OpPutDatabaseProtectionPolicy                  = Operation{ID: "putDatabaseProtectionPolicy", Method: "PUT", Path: "/orgs/{org}/database-protection-policies/{dbprotection}", Scope: "manage", Approval: false}
+	OpPutDatabaseResidencyPolicy                   = Operation{ID: "putDatabaseResidencyPolicy", Method: "PUT", Path: "/orgs/{org}/database-residency-policies/{dbresidencypolicy}", Scope: "manage", Approval: false}
+	OpPutDatabaseSite                              = Operation{ID: "putDatabaseSite", Method: "PUT", Path: "/orgs/{org}/database-sites/{dbsite}", Scope: "manage", Approval: false}
+	OpPutDatabaseTopologyIntent                    = Operation{ID: "putDatabaseTopologyIntent", Method: "PUT", Path: "/orgs/{org}/database-topologies/{dbtopology}", Scope: "manage", Approval: false}
+	OpPutOffsiteTarget                             = Operation{ID: "putOffsiteTarget", Method: "POST", Path: "/orgs/{org}/offsite-targets", Scope: "manage", Approval: true}
+	OpPutStorageTarget                             = Operation{ID: "putStorageTarget", Method: "POST", Path: "/orgs/{org}/storage-targets", Scope: "manage", Approval: true}
+	OpQueryDatabase                                = Operation{ID: "queryDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/query", Scope: "operate", Approval: true}
+	OpRaiseServerSettingsCeiling                   = Operation{ID: "raiseServerSettingsCeiling", Method: "POST", Path: "/orgs/{org}/servers/{agent}/settings/ceiling", Scope: "manage", Approval: true}
+	OpReadDatabaseImportUploadSigned               = Operation{ID: "readDatabaseImportUploadSigned", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/import-uploads/{upload}/signed/{job}", Scope: "operate", Approval: false}
+	OpReadEnvironmentMigrationCron                 = Operation{ID: "readEnvironmentMigrationCron", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/crons/{migrationapp}/{migrationcron}/read-back", Scope: "operate", Approval: true}
+	OpReadEnvironmentMigrationRollback             = Operation{ID: "readEnvironmentMigrationRollback", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/recovery/{migrationresource}/rollback-read", Scope: "operate", Approval: true}
+	OpReadSourceImportSync                         = Operation{ID: "readSourceImportSync", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/source-imports/{import}/sync-status", Scope: "operate", Approval: true}
+	OpReapplyConfigFile                            = Operation{ID: "reapplyConfigFile", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/config-file/reapply", Scope: "manage", Approval: false}
+	OpReconcileDatabaseConnection                  = Operation{ID: "reconcileDatabaseConnection", Method: "GET", Path: "/orgs/{org}/environments/{env}/databases/{db}/connections/{dbconnection}/reconciliation", Scope: "read", Approval: false}
+	OpReconcileDeployment                          = Operation{ID: "reconcileDeployment", Method: "POST", Path: "/orgs/{org}/deployments/{deployment}/reconcile", Scope: "deploy", Approval: false}
+	OpReconnectDatabasePooler                      = Operation{ID: "reconnectDatabasePooler", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/poolers/{agent}/reconnect", Scope: "operate", Approval: true}
+	OpRecoverEnvironmentMigrationDatabasePromotion = Operation{ID: "recoverEnvironmentMigrationDatabasePromotion", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/databases/{migrationresource}/recover-promotion", Scope: "operate", Approval: true}
+	OpRefreshSecretValues                          = Operation{ID: "refreshSecretValues", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/secret-refresh", Scope: "deploy", Approval: false}
+	OpRehearseSourceImport                         = Operation{ID: "rehearseSourceImport", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/source-imports/{import}/rehearse", Scope: "operate", Approval: true}
+	OpReleaseTemplateStack                         = Operation{ID: "releaseTemplateStack", Method: "DELETE", Path: "/orgs/{org}/services/{env}/{name}/template/hold", Scope: "deploy", Approval: false}
+	OpRemoveAiEndpoint                             = Operation{ID: "removeAiEndpoint", Method: "DELETE", Path: "/orgs/{org}/ai/providers/{aiprovider}/endpoint", Scope: "manage", Approval: false}
+	OpRemoveAiProviderKey                          = Operation{ID: "removeAiProviderKey", Method: "DELETE", Path: "/orgs/{org}/ai/providers/{aiprovider}/key", Scope: "manage", Approval: false}
+	OpRemoveDatabasePooler                         = Operation{ID: "removeDatabasePooler", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/poolers/{agent}", Scope: "manage", Approval: true}
+	OpRemoveDomain                                 = Operation{ID: "removeDomain", Method: "DELETE", Path: "/orgs/{org}/domains/{host}", Scope: "manage", Approval: true}
+	OpRemoveMember                                 = Operation{ID: "removeMember", Method: "DELETE", Path: "/orgs/{org}/members/{user}", Scope: "manage", Approval: true}
+	OpRemoveProjectRole                            = Operation{ID: "removeProjectRole", Method: "DELETE", Path: "/orgs/{org}/projects/{project}/members/{user}", Scope: "manage", Approval: false}
+	OpRemoveRabbitNode                             = Operation{ID: "removeRabbitNode", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/rabbit-cluster/nodes/{node}", Scope: "manage", Approval: true}
+	OpRemoveRegistryHost                           = Operation{ID: "removeRegistryHost", Method: "DELETE", Path: "/orgs/{org}/registries/hosts/{registry}", Scope: "manage", Approval: false}
+	OpRemoveServiceBuildSecret                     = Operation{ID: "removeServiceBuildSecret", Method: "DELETE", Path: "/orgs/{org}/services/{env}/{name}/build-secrets/{secret}", Scope: "manage", Approval: false}
+	OpRemoveStatusDomain                           = Operation{ID: "removeStatusDomain", Method: "DELETE", Path: "/orgs/{org}/status-page/domains/{host}", Scope: "manage", Approval: false}
+	OpRepairHaRouters                              = Operation{ID: "repairHaRouters", Method: "POST", Path: "/orgs/{org}/ha-clusters/{env}/{db}/routers/refresh", Scope: "manage", Approval: true}
+	OpReplaceRegistryCredential                    = Operation{ID: "replaceRegistryCredential", Method: "PUT", Path: "/orgs/{org}/registries/credentials/{credential}", Scope: "manage", Approval: false}
+	OpRequestAwsDatabasePrimaryFence               = Operation{ID: "requestAwsDatabasePrimaryFence", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/aws-fence", Scope: "operate", Approval: true}
+	OpRequestAwsDatabaseRoutes                     = Operation{ID: "requestAwsDatabaseRoutes", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/connections/{dbconnection}/aws-route-changes", Scope: "operate", Approval: true}
+	OpRequestAzureDatabasePeering                  = Operation{ID: "requestAzureDatabasePeering", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/connections/{dbconnection}/azure-peering-changes", Scope: "operate", Approval: true}
+	OpRequestCiConfigImport                        = Operation{ID: "requestCiConfigImport", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/env/import-request", Scope: "deploy", Approval: true}
+	OpRequestComplianceException                   = Operation{ID: "requestComplianceException", Method: "POST", Path: "/orgs/{org}/compliance/exceptions", Scope: "manage", Approval: false}
+	OpRequestDatabaseAzureVolumeGrowth             = Operation{ID: "requestDatabaseAzureVolumeGrowth", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/azure-volume-growth", Scope: "operate", Approval: true}
+	OpRequestDatabaseConnection                    = Operation{ID: "requestDatabaseConnection", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/connection", Scope: "manage", Approval: true}
+	OpRequestDatabaseCredentials                   = Operation{ID: "requestDatabaseCredentials", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/credentials/reveal", Scope: "manage", Approval: true}
+	OpRequestDatabaseEbsGrowth                     = Operation{ID: "requestDatabaseEbsGrowth", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/ebs-growth", Scope: "operate", Approval: true}
+	OpRequestDatabaseGcpVolumeGrowth               = Operation{ID: "requestDatabaseGcpVolumeGrowth", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/gcp-volume-growth", Scope: "operate", Approval: true}
+	OpRequestDatabaseHetznerVolumeGrowth           = Operation{ID: "requestDatabaseHetznerVolumeGrowth", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/hetzner-volume-growth", Scope: "operate", Approval: true}
+	OpRequestDatabaseMigrationCutover              = Operation{ID: "requestDatabaseMigrationCutover", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/migrations/{dbmigration}/cutover", Scope: "operate", Approval: true}
+	OpRequestDatabaseMigrationFinalization         = Operation{ID: "requestDatabaseMigrationFinalization", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/migrations/{dbmigration}/finalize", Scope: "operate", Approval: true}
+	OpRequestDatabaseRelayAllocation               = Operation{ID: "requestDatabaseRelayAllocation", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/connections/{dbconnection}/relay-allocation", Scope: "operate", Approval: true}
+	OpRequestDatabaseReplica                       = Operation{ID: "requestDatabaseReplica", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica", Scope: "operate", Approval: true}
+	OpRequestDatabaseReplicaPromotion              = Operation{ID: "requestDatabaseReplicaPromotion", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/promote", Scope: "operate", Approval: true}
+	OpRequestDatabaseRuntimeLock                   = Operation{ID: "requestDatabaseRuntimeLock", Method: "POST", Path: "/orgs/{org}/environments/{env}/database-residency-policies/{dbresidencypolicy}/runtime-locks", Scope: "operate", Approval: true}
+	OpRequestEmergencyDatabasePromotion            = Operation{ID: "requestEmergencyDatabasePromotion", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/emergency-promotion", Scope: "operate", Approval: true}
+	OpRequestEnvironmentCloudServer                = Operation{ID: "requestEnvironmentCloudServer", Method: "POST", Path: "/orgs/{org}/environments/{env}/cloud-server-requests", Scope: "manage", Approval: false}
+	OpRequestEnvironmentMigrationReview            = Operation{ID: "requestEnvironmentMigrationReview", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/workflow/review-requests", Scope: "operate", Approval: false}
+	OpRequestGcpDatabasePeering                    = Operation{ID: "requestGcpDatabasePeering", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/connections/{dbconnection}/gcp-peering-changes", Scope: "operate", Approval: true}
+	OpRequestHostDatabaseFence                     = Operation{ID: "requestHostDatabaseFence", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/host-fence", Scope: "operate", Approval: true}
+	OpRequestLogs                                  = Operation{ID: "requestLogs", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/logs", Scope: "read", Approval: true}
+	OpRequestPostgresFailback                      = Operation{ID: "requestPostgresFailback", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/failback", Scope: "operate", Approval: true}
+	OpRequestSharedConfigAccess                    = Operation{ID: "requestSharedConfigAccess", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/shared-config-access", Scope: "deploy", Approval: true}
+	OpRequestSharedConfigReseal                    = Operation{ID: "requestSharedConfigReseal", Method: "POST", Path: "/orgs/{org}/config-groups/{group}/reseal", Scope: "manage", Approval: true}
+	OpRequestUpCloudDatabasePrimaryFence           = Operation{ID: "requestUpCloudDatabasePrimaryFence", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/upcloud-fence", Scope: "operate", Approval: true}
+	OpRequestVolumeBackup                          = Operation{ID: "requestVolumeBackup", Method: "POST", Path: "/orgs/{org}/volumes/{env}/{vol}/backup", Scope: "manage", Approval: true}
+	OpRequestVolumeRestore                         = Operation{ID: "requestVolumeRestore", Method: "POST", Path: "/orgs/{org}/volumes/{env}/{vol}/restore", Scope: "manage", Approval: true}
+	OpRequestVolumeRestoreDrill                    = Operation{ID: "requestVolumeRestoreDrill", Method: "POST", Path: "/orgs/{org}/volumes/{env}/{vol}/drill", Scope: "manage", Approval: true}
+	OpRequireDatabaseTLS                           = Operation{ID: "requireDatabaseTLS", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/tls/require", Scope: "manage", Approval: true}
+	OpReseal                                       = Operation{ID: "reseal", Method: "POST", Path: "/orgs/{org}/environments/{env}/reseal", Scope: "manage", Approval: true}
+	OpResendBackupEncryption                       = Operation{ID: "resendBackupEncryption", Method: "POST", Path: "/orgs/{org}/backup-encryption/servers/{agent}", Scope: "manage", Approval: true}
+	OpResendBackupKms                              = Operation{ID: "resendBackupKms", Method: "POST", Path: "/orgs/{org}/backup-encryption/kms/servers/{agent}", Scope: "manage", Approval: true}
+	OpReserveEnvironmentMigration                  = Operation{ID: "reserveEnvironmentMigration", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/reserve", Scope: "operate", Approval: false}
+	OpResetComplianceChangeGate                    = Operation{ID: "resetComplianceChangeGate", Method: "DELETE", Path: "/orgs/{org}/compliance/change/environments/{env}", Scope: "manage", Approval: false}
+	OpResetComplianceCodeGate                      = Operation{ID: "resetComplianceCodeGate", Method: "DELETE", Path: "/orgs/{org}/compliance/code/environments/{env}", Scope: "manage", Approval: false}
+	OpResizeDatabase                               = Operation{ID: "resizeDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/resize", Scope: "operate", Approval: true}
+	OpRestart                                      = Operation{ID: "restart", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/restart", Scope: "operate", Approval: true}
+	OpRestoreDatabase                              = Operation{ID: "restoreDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/restore", Scope: "operate", Approval: true}
+	OpRestoreMemberPasskey                         = Operation{ID: "restoreMemberPasskey", Method: "POST", Path: "/orgs/{org}/members/{user}/passkeys/{credential}/restore", Scope: "manage", Approval: true}
+	OpRestoreSharedConfig                          = Operation{ID: "restoreSharedConfig", Method: "POST", Path: "/orgs/{org}/config-groups/{group}/restore", Scope: "manage", Approval: false}
+	OpResumeFencedDatabasePrimary                  = Operation{ID: "resumeFencedDatabasePrimary", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/replica/resume-primary", Scope: "operate", Approval: true}
+	OpResumeRehearsalSchedule                      = Operation{ID: "resumeRehearsalSchedule", Method: "POST", Path: "/orgs/{org}/environments/{env}/rehearsal-schedules/{schedule}/resume", Scope: "deploy", Approval: false}
+	OpRevokeComplianceException                    = Operation{ID: "revokeComplianceException", Method: "DELETE", Path: "/orgs/{org}/compliance/exceptions/{complianceexception}", Scope: "manage", Approval: false}
+	OpRevokeDatabaseLogin                          = Operation{ID: "revokeDatabaseLogin", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/logins/{login}", Scope: "operate", Approval: false}
+	OpRevokeInvitation                             = Operation{ID: "revokeInvitation", Method: "DELETE", Path: "/orgs/{org}/invitations/{invitation}", Scope: "manage", Approval: false}
+	OpRevokeMemberPasskey                          = Operation{ID: "revokeMemberPasskey", Method: "POST", Path: "/orgs/{org}/members/{user}/passkeys/{credential}/revoke", Scope: "manage", Approval: true}
+	OpRevokeScimToken                              = Operation{ID: "revokeScimToken", Method: "DELETE", Path: "/orgs/{org}/scim/tokens/{scimtoken}", Scope: "manage", Approval: false}
+	OpRevokeShare                                  = Operation{ID: "revokeShare", Method: "DELETE", Path: "/orgs/{org}/shares/{share}", Scope: "deploy", Approval: false}
+	OpRollBackSourceImport                         = Operation{ID: "rollBackSourceImport", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/source-imports/{import}/rollback", Scope: "operate", Approval: true}
+	OpRollOutSharedConfig                          = Operation{ID: "rollOutSharedConfig", Method: "POST", Path: "/orgs/{org}/config-groups/{group}/rollout", Scope: "manage", Approval: true}
+	OpRollback                                     = Operation{ID: "rollback", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/rollback", Scope: "deploy", Approval: true}
+	OpRollbackTemplateStack                        = Operation{ID: "rollbackTemplateStack", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/template/rollback", Scope: "deploy", Approval: true}
+	OpRotateDatabaseCA                             = Operation{ID: "rotateDatabaseCA", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/tls/ca", Scope: "operate", Approval: true}
+	OpRotateDatabasePassword                       = Operation{ID: "rotateDatabasePassword", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/rotate", Scope: "operate", Approval: true}
+	OpRotateNetworkEnvironmentKey                  = Operation{ID: "rotateNetworkEnvironmentKey", Method: "POST", Path: "/orgs/{org}/environments/{env}/key/rotate", Scope: "manage", Approval: true}
+	OpRoutingTest                                  = Operation{ID: "routingTest", Method: "POST", Path: "/orgs/{org}/projects/{project}/routing/test", Scope: "read", Approval: false}
+	OpSetAiActiveProvider                          = Operation{ID: "setAiActiveProvider", Method: "PUT", Path: "/orgs/{org}/ai/provider", Scope: "manage", Approval: false}
+	OpSetAiBudget                                  = Operation{ID: "setAiBudget", Method: "PUT", Path: "/orgs/{org}/ai/budget", Scope: "manage", Approval: false}
+	OpSetAiEndpoint                                = Operation{ID: "setAiEndpoint", Method: "PUT", Path: "/orgs/{org}/ai/providers/{aiprovider}/endpoint", Scope: "manage", Approval: true}
+	OpSetAiProviderKey                             = Operation{ID: "setAiProviderKey", Method: "PUT", Path: "/orgs/{org}/ai/providers/{aiprovider}/key", Scope: "manage", Approval: false}
+	OpSetAiProviderModels                          = Operation{ID: "setAiProviderModels", Method: "PUT", Path: "/orgs/{org}/ai/providers/{aiprovider}/models", Scope: "manage", Approval: false}
+	OpSetAutopilotSettings                         = Operation{ID: "setAutopilotSettings", Method: "PUT", Path: "/orgs/{org}/environments/{env}/autopilot", Scope: "manage", Approval: false}
+	OpSetBackupEncryption                          = Operation{ID: "setBackupEncryption", Method: "PUT", Path: "/orgs/{org}/backup-encryption", Scope: "manage", Approval: true}
+	OpSetBackupKms                                 = Operation{ID: "setBackupKms", Method: "PUT", Path: "/orgs/{org}/backup-encryption/kms", Scope: "manage", Approval: true}
+	OpSetBaseSpec                                  = Operation{ID: "setBaseSpec", Method: "PUT", Path: "/orgs/{org}/projects/{project}/services/{name}/spec", Scope: "manage", Approval: false}
+	OpSetBranchEnvironmentLimit                    = Operation{ID: "setBranchEnvironmentLimit", Method: "PUT", Path: "/orgs/{org}/branch-environments/limits", Scope: "manage", Approval: false}
+	OpSetBranchEnvironments                        = Operation{ID: "setBranchEnvironments", Method: "PUT", Path: "/orgs/{org}/projects/{project}/branch-environments", Scope: "manage", Approval: false}
+	OpSetByokSigner                                = Operation{ID: "setByokSigner", Method: "PUT", Path: "/orgs/{org}/byok/signer", Scope: "manage", Approval: false}
+	OpSetComplianceChangeGate                      = Operation{ID: "setComplianceChangeGate", Method: "PUT", Path: "/orgs/{org}/compliance/change/environments/{env}", Scope: "manage", Approval: false}
+	OpSetComplianceCodeGate                        = Operation{ID: "setComplianceCodeGate", Method: "PUT", Path: "/orgs/{org}/compliance/code/environments/{env}", Scope: "manage", Approval: false}
+	OpSetComplianceControl                         = Operation{ID: "setComplianceControl", Method: "PUT", Path: "/orgs/{org}/compliance/controls/{compliancecontrol}", Scope: "manage", Approval: false}
+	OpSetComplianceResidency                       = Operation{ID: "setComplianceResidency", Method: "PUT", Path: "/orgs/{org}/compliance/residency", Scope: "manage", Approval: true}
+	OpSetComplianceSettings                        = Operation{ID: "setComplianceSettings", Method: "PUT", Path: "/orgs/{org}/compliance/settings", Scope: "manage", Approval: false}
+	OpSetDataPolicy                                = Operation{ID: "setDataPolicy", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/data-policy", Scope: "manage", Approval: false}
+	OpSetDatabaseAudit                             = Operation{ID: "setDatabaseAudit", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/audit", Scope: "manage", Approval: true}
+	OpSetDatabaseBackupReplicas                    = Operation{ID: "setDatabaseBackupReplicas", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/backup-replicas", Scope: "manage", Approval: true}
+	OpSetDatabaseExternal                          = Operation{ID: "setDatabaseExternal", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/external", Scope: "manage", Approval: true}
+	OpSetDatabaseMaxConnections                    = Operation{ID: "setDatabaseMaxConnections", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/connections", Scope: "manage", Approval: true}
+	OpSetDatabaseOptions                           = Operation{ID: "setDatabaseOptions", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/options", Scope: "manage", Approval: true}
+	OpSetDatabasePooler                            = Operation{ID: "setDatabasePooler", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/poolers/{agent}", Scope: "manage", Approval: true}
+	OpSetDatabasePreload                           = Operation{ID: "setDatabasePreload", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/preload", Scope: "manage", Approval: true}
+	OpSetDatabaseRetention                         = Operation{ID: "setDatabaseRetention", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/retention", Scope: "manage", Approval: true}
+	OpSetDatabaseVolumeKey                         = Operation{ID: "setDatabaseVolumeKey", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/volume/key", Scope: "manage", Approval: true}
+	OpSetDeployRule                                = Operation{ID: "setDeployRule", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/deploy-rule", Scope: "manage", Approval: false}
+	OpSetDomainRules                               = Operation{ID: "setDomainRules", Method: "PUT", Path: "/orgs/{org}/domains/{host}/rules", Scope: "manage", Approval: true}
+	OpSetDrillSchedule                             = Operation{ID: "setDrillSchedule", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/drills", Scope: "manage", Approval: true}
+	OpSetEnv                                       = Operation{ID: "setEnv", Method: "PATCH", Path: "/orgs/{org}/services/{env}/{name}/env", Scope: "deploy", Approval: false}
+	OpSetEnvironmentVariable                       = Operation{ID: "setEnvironmentVariable", Method: "PUT", Path: "/orgs/{org}/environments/{env}/variables/{var}", Scope: "manage", Approval: false}
+	OpSetHaSync                                    = Operation{ID: "setHaSync", Method: "PUT", Path: "/orgs/{org}/ha-clusters/{env}/{db}/sync", Scope: "manage", Approval: true}
+	OpSetLogRetention                              = Operation{ID: "setLogRetention", Method: "PUT", Path: "/orgs/{org}/log-retention/{agent}", Scope: "manage", Approval: true}
+	OpSetMemberRestriction                         = Operation{ID: "setMemberRestriction", Method: "PUT", Path: "/orgs/{org}/members/{user}/restriction", Scope: "manage", Approval: true}
+	OpSetNetworkIngress                            = Operation{ID: "setNetworkIngress", Method: "PUT", Path: "/orgs/{org}/servers/{agent}/ingress", Scope: "manage", Approval: true}
+	OpSetNetworkPorts                              = Operation{ID: "setNetworkPorts", Method: "PUT", Path: "/orgs/{org}/servers/{agent}/ports", Scope: "manage", Approval: true}
+	OpSetNetworkServiceEgress                      = Operation{ID: "setNetworkServiceEgress", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/egress/{agent}", Scope: "manage", Approval: true}
+	OpSetNetworkServiceRules                       = Operation{ID: "setNetworkServiceRules", Method: "PUT", Path: "/orgs/{org}/environments/{env}/service-rules", Scope: "manage", Approval: true}
+	OpSetNetworkTunnel                             = Operation{ID: "setNetworkTunnel", Method: "PUT", Path: "/orgs/{org}/servers/{agent}/tunnel", Scope: "manage", Approval: true}
+	OpSetPreviewLimits                             = Operation{ID: "setPreviewLimits", Method: "PUT", Path: "/orgs/{org}/previews/limits", Scope: "manage", Approval: false}
+	OpSetPreviewSettings                           = Operation{ID: "setPreviewSettings", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/previews", Scope: "manage", Approval: false}
+	OpSetProjectRole                               = Operation{ID: "setProjectRole", Method: "PUT", Path: "/orgs/{org}/projects/{project}/members/{user}", Scope: "manage", Approval: false}
+	OpSetProjectVariable                           = Operation{ID: "setProjectVariable", Method: "PUT", Path: "/orgs/{org}/projects/{project}/variables/{var}", Scope: "manage", Approval: false}
+	OpSetProtection                                = Operation{ID: "setProtection", Method: "PUT", Path: "/orgs/{org}/environments/{env}/protection", Scope: "manage", Approval: true}
+	OpSetReplicaSetPriorities                      = Operation{ID: "setReplicaSetPriorities", Method: "PUT", Path: "/orgs/{org}/databases/{env}/{db}/replica-set/priorities", Scope: "manage", Approval: false}
+	OpSetSandboxSettings                           = Operation{ID: "setSandboxSettings", Method: "PUT", Path: "/orgs/{org}/sandboxes/settings", Scope: "manage", Approval: false}
+	OpSetScanGate                                  = Operation{ID: "setScanGate", Method: "PUT", Path: "/orgs/{org}/environments/{env}/scan-gate", Scope: "manage", Approval: false}
+	OpSetScanGateAllow                             = Operation{ID: "setScanGateAllow", Method: "PUT", Path: "/orgs/{org}/environments/{env}/scan-gate/allow/{vuln}", Scope: "manage", Approval: false}
+	OpSetScimToken                                 = Operation{ID: "setScimToken", Method: "PUT", Path: "/orgs/{org}/scim/token", Scope: "manage", Approval: false}
+	OpSetSecretSource                              = Operation{ID: "setSecretSource", Method: "PUT", Path: "/orgs/{org}/secret-sources/{source}", Scope: "manage", Approval: true}
+	OpSetServerSettingsExposure                    = Operation{ID: "setServerSettingsExposure", Method: "PUT", Path: "/orgs/{org}/servers/{agent}/settings/exposure", Scope: "manage", Approval: false}
+	OpSetServerSettingsIsolation                   = Operation{ID: "setServerSettingsIsolation", Method: "PUT", Path: "/orgs/{org}/servers/{agent}/settings/isolation", Scope: "manage", Approval: true}
+	OpSetServerSettingsKeyProtection               = Operation{ID: "setServerSettingsKeyProtection", Method: "POST", Path: "/orgs/{org}/servers/{agent}/settings/key-protection", Scope: "manage", Approval: true}
+	OpSetServerSettingsTailscale                   = Operation{ID: "setServerSettingsTailscale", Method: "PUT", Path: "/orgs/{org}/servers/{agent}/settings/tailscale", Scope: "manage", Approval: true}
+	OpSetServerUpdatePolicy                        = Operation{ID: "setServerUpdatePolicy", Method: "PUT", Path: "/orgs/{org}/servers/{agent}/update-policy", Scope: "manage", Approval: false}
+	OpSetServiceBuildSecret                        = Operation{ID: "setServiceBuildSecret", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/build-secrets/{secret}", Scope: "manage", Approval: false}
+	OpSetServiceBuilder                            = Operation{ID: "setServiceBuilder", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/builder", Scope: "manage", Approval: false}
+	OpSetServiceScale                              = Operation{ID: "setServiceScale", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/scale", Scope: "manage", Approval: true}
+	OpSetServiceSpec                               = Operation{ID: "setServiceSpec", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/spec", Scope: "manage", Approval: false}
+	OpSetServiceVolumes                            = Operation{ID: "setServiceVolumes", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/volumes", Scope: "manage", Approval: false}
+	OpSetShareEnd                                  = Operation{ID: "setShareEnd", Method: "PATCH", Path: "/orgs/{org}/shares/{share}", Scope: "deploy", Approval: false}
+	OpSetSsoBreakglass                             = Operation{ID: "setSsoBreakglass", Method: "PUT", Path: "/orgs/{org}/sso/breakglass", Scope: "manage", Approval: false}
+	OpSetSsoEnforcement                            = Operation{ID: "setSsoEnforcement", Method: "PUT", Path: "/orgs/{org}/sso/enforcement", Scope: "manage", Approval: false}
+	OpSetStatusPage                                = Operation{ID: "setStatusPage", Method: "PUT", Path: "/orgs/{org}/status-page", Scope: "manage", Approval: false}
+	OpSetTemplateGatePassword                      = Operation{ID: "setTemplateGatePassword", Method: "PUT", Path: "/orgs/{org}/services/{env}/{name}/template/gate", Scope: "deploy", Approval: false}
+	OpSetTwoPersonPolicy                           = Operation{ID: "setTwoPersonPolicy", Method: "PUT", Path: "/orgs/{org}/policy", Scope: "manage", Approval: true}
+	OpSetVolumeReplicas                            = Operation{ID: "setVolumeReplicas", Method: "PUT", Path: "/orgs/{org}/volumes/{env}/{vol}/replicas", Scope: "manage", Approval: true}
+	OpShareNetworkEnvironmentKey                   = Operation{ID: "shareNetworkEnvironmentKey", Method: "POST", Path: "/orgs/{org}/environments/{env}/key/servers", Scope: "manage", Approval: true}
+	OpSignAutopilotRebootWindow                    = Operation{ID: "signAutopilotRebootWindow", Method: "POST", Path: "/orgs/{org}/environments/{env}/autopilot/sign-reboot-window", Scope: "manage", Approval: true}
+	OpSignDatabaseImportUpload                     = Operation{ID: "signDatabaseImportUpload", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/import-uploads/{upload}/sign", Scope: "operate", Approval: true}
+	OpStageEnvironmentMigrationCron                = Operation{ID: "stageEnvironmentMigrationCron", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/crons/{migrationapp}/{migrationcron}/stage", Scope: "operate", Approval: true}
+	OpStageSharedConfig                            = Operation{ID: "stageSharedConfig", Method: "PUT", Path: "/orgs/{org}/config-groups/{group}/draft", Scope: "manage", Approval: false}
+	OpStart                                        = Operation{ID: "start", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/start", Scope: "operate", Approval: true}
+	OpStartComplianceProgram                       = Operation{ID: "startComplianceProgram", Method: "POST", Path: "/orgs/{org}/compliance/program", Scope: "manage", Approval: false}
+	OpStartDatabase                                = Operation{ID: "startDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/start", Scope: "operate", Approval: true}
+	OpStartDatabaseImportUpload                    = Operation{ID: "startDatabaseImportUpload", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/import-uploads", Scope: "operate", Approval: false}
+	OpStartEnvironmentMigrationWorkflow            = Operation{ID: "startEnvironmentMigrationWorkflow", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/workflow/start", Scope: "operate", Approval: false}
+	OpStartHistoricalRollbackReview                = Operation{ID: "startHistoricalRollbackReview", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/rollback-history", Scope: "deploy", Approval: false}
+	OpStartInspection                              = Operation{ID: "startInspection", Method: "POST", Path: "/orgs/{org}/environments/{env}/inspections", Scope: "deploy", Approval: true}
+	OpStartReleaseRehearsal                        = Operation{ID: "startReleaseRehearsal", Method: "POST", Path: "/orgs/{org}/environments/{env}/deployments/{deployment}/rehearsals", Scope: "deploy", Approval: true}
+	OpStartSourceImport                            = Operation{ID: "startSourceImport", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/source-imports", Scope: "operate", Approval: false}
+	OpStop                                         = Operation{ID: "stop", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/stop", Scope: "operate", Approval: true}
+	OpStopDatabase                                 = Operation{ID: "stopDatabase", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/stop", Scope: "operate", Approval: true}
+	OpStreamLogs                                   = Operation{ID: "streamLogs", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/logs/stream", Scope: "read", Approval: false}
+	OpSubmitCustomerVexDocument                    = Operation{ID: "submitCustomerVexDocument", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/customer-vex", Scope: "deploy", Approval: false}
+	OpSubmitDatabaseChange                         = Operation{ID: "submitDatabaseChange", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/changes/{change}/submit", Scope: "operate", Approval: true}
+	OpSubmitHistoricalRollback                     = Operation{ID: "submitHistoricalRollback", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/rollback-history/{review}", Scope: "deploy", Approval: true}
+	OpSubmitReleaseObservation                     = Operation{ID: "submitReleaseObservation", Method: "POST", Path: "/orgs/{org}/environments/{env}/deployments/{deployment}/release-observations", Scope: "deploy", Approval: false}
+	OpSwitchoverDatabaseTopology                   = Operation{ID: "switchoverDatabaseTopology", Method: "POST", Path: "/orgs/{org}/environments/{env}/databases/{db}/topologies/{dbtopology}/switchover", Scope: "operate", Approval: true}
+	OpSwitchoverHaCluster                          = Operation{ID: "switchoverHaCluster", Method: "POST", Path: "/orgs/{org}/ha-clusters/{env}/{db}/switchover", Scope: "operate", Approval: true}
+	OpSyncDomainDns                                = Operation{ID: "syncDomainDns", Method: "POST", Path: "/orgs/{org}/domains/{host}/dns", Scope: "manage", Approval: false}
+	OpTestByokSigner                               = Operation{ID: "testByokSigner", Method: "POST", Path: "/orgs/{org}/byok/test", Scope: "manage", Approval: false}
+	OpTestStorageTarget                            = Operation{ID: "testStorageTarget", Method: "POST", Path: "/orgs/{org}/storage-targets/{agent}/{storage}/test", Scope: "manage", Approval: true}
+	OpTransferService                              = Operation{ID: "transferService", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/transfer", Scope: "manage", Approval: true}
+	OpUndoRabbitCluster                            = Operation{ID: "undoRabbitCluster", Method: "POST", Path: "/orgs/{org}/databases/{env}/{db}/rabbit-cluster/undo", Scope: "operate", Approval: true}
+	OpUnlinkDatabase                               = Operation{ID: "unlinkDatabase", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/links/{name}", Scope: "manage", Approval: false}
+	OpUnlinkDatabaseReplica                        = Operation{ID: "unlinkDatabaseReplica", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/replica/links/{name}", Scope: "manage", Approval: false}
+	OpUnlinkHaCluster                              = Operation{ID: "unlinkHaCluster", Method: "DELETE", Path: "/orgs/{org}/ha-clusters/{env}/{db}/links/{name}", Scope: "manage", Approval: false}
+	OpUnlinkRabbitCluster                          = Operation{ID: "unlinkRabbitCluster", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/rabbit-cluster/links/{name}", Scope: "manage", Approval: false}
+	OpUnlinkReplicaSet                             = Operation{ID: "unlinkReplicaSet", Method: "DELETE", Path: "/orgs/{org}/databases/{env}/{db}/replica-set/links/{name}", Scope: "manage", Approval: false}
+	OpUpdateAlertMute                              = Operation{ID: "updateAlertMute", Method: "PATCH", Path: "/orgs/{org}/alert-mutes/{mute}", Scope: "manage", Approval: false}
+	OpUpdateAlertWebhook                           = Operation{ID: "updateAlertWebhook", Method: "PATCH", Path: "/orgs/{org}/alert-webhooks/{webhook}", Scope: "manage", Approval: false}
+	OpUpdateChannel                                = Operation{ID: "updateChannel", Method: "PATCH", Path: "/orgs/{org}/notification-channels/{channel}", Scope: "manage", Approval: false}
+	OpUpdateCiLink                                 = Operation{ID: "updateCiLink", Method: "PATCH", Path: "/orgs/{org}/ci/links/{cilink}", Scope: "manage", Approval: true}
+	OpUpdateCloudConnection                        = Operation{ID: "updateCloudConnection", Method: "PATCH", Path: "/orgs/{org}/cloud-connections/{cloudconnection}", Scope: "manage", Approval: false}
+	OpUpdateDatabase                               = Operation{ID: "updateDatabase", Method: "PATCH", Path: "/orgs/{org}/databases/{env}/{db}", Scope: "manage", Approval: true}
+	OpUpdateDomain                                 = Operation{ID: "updateDomain", Method: "PATCH", Path: "/orgs/{org}/domains/{host}", Scope: "manage", Approval: true}
+	OpUpdateEnvironment                            = Operation{ID: "updateEnvironment", Method: "PATCH", Path: "/orgs/{org}/environments/{env}", Scope: "manage", Approval: true}
+	OpUpdateMember                                 = Operation{ID: "updateMember", Method: "PATCH", Path: "/orgs/{org}/members/{user}", Scope: "manage", Approval: true}
+	OpUpdateProject                                = Operation{ID: "updateProject", Method: "PATCH", Path: "/orgs/{org}/projects/{project}", Scope: "manage", Approval: false}
+	OpUpdateServiceSource                          = Operation{ID: "updateServiceSource", Method: "PATCH", Path: "/orgs/{org}/services/{env}/{name}/source", Scope: "manage", Approval: false}
+	OpUpdateSsoConnection                          = Operation{ID: "updateSsoConnection", Method: "PATCH", Path: "/orgs/{org}/sso/connections/{connection}", Scope: "manage", Approval: false}
+	OpUpdateSsoSettings                            = Operation{ID: "updateSsoSettings", Method: "PUT", Path: "/orgs/{org}/sso/settings", Scope: "manage", Approval: false}
+	OpUpdateStatusComponent                        = Operation{ID: "updateStatusComponent", Method: "PATCH", Path: "/orgs/{org}/status-page/components/{component}", Scope: "manage", Approval: false}
+	OpUpdateTemplateStack                          = Operation{ID: "updateTemplateStack", Method: "PATCH", Path: "/orgs/{org}/services/{env}/{name}/template", Scope: "deploy", Approval: true}
+	OpUploadSarif                                  = Operation{ID: "uploadSarif", Method: "POST", Path: "/orgs/{org}/services/{env}/{name}/sarif", Scope: "deploy", Approval: false}
+	OpValidateConfigFile                           = Operation{ID: "validateConfigFile", Method: "POST", Path: "/orgs/{org}/config-file/validate", Scope: "read", Approval: false}
+	OpVerifyCloudConnection                        = Operation{ID: "verifyCloudConnection", Method: "POST", Path: "/orgs/{org}/cloud-connections/{cloudconnection}/verify", Scope: "manage", Approval: false}
+	OpVerifyEnvironmentMigrationDatabaseBackup     = Operation{ID: "verifyEnvironmentMigrationDatabaseBackup", Method: "POST", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/databases/{migrationresource}/verify-backup", Scope: "operate", Approval: true}
+	OpVerifySsoDomain                              = Operation{ID: "verifySsoDomain", Method: "POST", Path: "/orgs/{org}/sso/domains/{domain}/verify", Scope: "manage", Approval: false}
+	OpWithdrawEnvironmentMigrationReview           = Operation{ID: "withdrawEnvironmentMigrationReview", Method: "DELETE", Path: "/orgs/{org}/environments/{env}/migrations/{migration}/workflow/review-requests/{migrationreview}", Scope: "operate", Approval: false}
 )
 
 // AllOperations lists every operation of the document.
 var AllOperations = []Operation{
+	OpActivateByokKey,
+	OpAddByokKey,
 	OpAddDomain,
+	OpAddRabbitNode,
+	OpAddRegistryHost,
+	OpAddRepositoryAccess,
+	OpAddSsoDomain,
+	OpAddStatusDomain,
+	OpAdvanceEnvironmentMigrationWorkflow,
+	OpApplyConfigFile,
 	OpApplyEnv,
+	OpApplyServerSettingsHardening,
+	OpApplyStandaloneCompose,
+	OpApproveSharedConfigAccess,
+	OpArchiveSharedConfig,
+	OpAskTemplateServiceRules,
 	OpBackupDatabase,
+	OpBackupReplicaSet,
+	OpCancelDatabaseChange,
+	OpCancelDatabaseImportUpload,
 	OpCancelHold,
+	OpCancelSourceImport,
+	OpCancelStatusMaintenance,
+	OpCheckAcmeDelegation,
+	OpCheckRepository,
+	OpCheckServerSettingsHardening,
+	OpCheckSourceImport,
+	OpCheckStatusDomain,
+	OpCheckTemplate,
 	OpCloseBranchEnvironment,
 	OpCloseSandbox,
 	OpCompareEnvironments,
+	OpCompleteDatabaseImportUpload,
+	OpCopySourceImport,
+	OpCreateAccessRequest,
+	OpCreateAcmeDelegation,
+	OpCreateAlertMute,
+	OpCreateAlertWebhook,
 	OpCreateChannel,
+	OpCreateCiLink,
+	OpCreateCloudConnection,
+	OpCreateCloudServer,
 	OpCreateDatabase,
+	OpCreateDatabaseChange,
+	OpCreateDatabaseLogin,
+	OpCreateDnsConnection,
 	OpCreateEnvironment,
+	OpCreateEnvironmentMigrationDraft,
 	OpCreateEnvironmentTemplate,
+	OpCreateHaCluster,
+	OpCreateInvitation,
+	OpCreateLocalShare,
+	OpCreateLogDrain,
+	OpCreateMemberGrant,
+	OpCreateNetworkEnvironmentKey,
 	OpCreateProject,
+	OpCreateRabbitCluster,
+	OpCreateRegistryCredential,
+	OpCreateRehearsalSchedule,
+	OpCreateReplicaSet,
+	OpCreateRepository,
 	OpCreateSandbox,
+	OpCreateSandboxShare,
+	OpCreateServerPortShare,
+	OpCreateServerSettingsEnrollmentToken,
 	OpCreateService,
+	OpCreateServiceShare,
+	OpCreateSharedConfig,
+	OpCreateSsoConnection,
 	OpCreateStatusComponent,
+	OpCreateStatusMaintenance,
+	OpCreateStatusWebhook,
+	OpCreateVolume,
+	OpCutoverRabbitCluster,
+	OpDecideCodeFinding,
+	OpDeleteAcmeDelegation,
+	OpDeleteAlertMute,
+	OpDeleteAlertWebhook,
 	OpDeleteChannel,
+	OpDeleteCiLink,
+	OpDeleteCloudConnection,
+	OpDeleteCloudServer,
 	OpDeleteCron,
+	OpDeleteDnsConnection,
+	OpDeleteEnrollmentTokenStatus,
 	OpDeleteEnvironment,
 	OpDeleteEnvironmentTemplate,
 	OpDeleteEnvironmentVariable,
+	OpDeleteLogDrain,
+	OpDeleteLogRetention,
+	OpDeleteMemberGrant,
+	OpDeleteNetworkTunnel,
+	OpDeleteOffsiteTarget,
 	OpDeleteProjectVariable,
+	OpDeleteRegistryCredential,
+	OpDeleteRehearsalSchedule,
+	OpDeleteRepository,
+	OpDeleteScanGateAllow,
+	OpDeleteSecretSource,
 	OpDeleteService,
+	OpDeleteSsoConnection,
+	OpDeleteSsoDomain,
 	OpDeleteStatusComponent,
+	OpDeleteStatusWebhook,
 	OpDeleteStorageTarget,
+	OpDeleteTemplateStack,
+	OpDeleteVolume,
 	OpDeploy,
+	OpDeployDatabaseRelay,
 	OpDeployTemplate,
 	OpDiffConfigFile,
+	OpDisableNetworkMesh,
+	OpDisableScim,
+	OpDispatchEnvironmentMigrationWorkflow,
 	OpDrillDatabase,
 	OpDropDatabase,
+	OpDropDatabaseReplica,
+	OpDropHaCluster,
+	OpDropRabbitCluster,
+	OpDropReplicaSet,
+	OpDropVolumeRestoreScratch,
+	OpEnableNetworkMesh,
+	OpEndDatabaseSession,
+	OpEnforceDatabaseTLS,
+	OpEnvironmentMigrationCleanupSeedSourceVolume,
+	OpEnvironmentMigrationCleanupSeedTargetVolume,
+	OpEnvironmentMigrationCleanupSourceVolume,
+	OpEnvironmentMigrationCleanupTargetVolume,
+	OpEnvironmentMigrationExportVolume,
+	OpEnvironmentMigrationFinalRestoreVolume,
+	OpEnvironmentMigrationInspectApp,
+	OpEnvironmentMigrationReadTarget,
+	OpEnvironmentMigrationRestoreVolume,
+	OpEnvironmentMigrationStageApp,
+	OpEnvironmentMigrationTrafficEdgeRead,
+	OpEnvironmentMigrationTrafficInstructions,
+	OpEnvironmentMigrationTrafficProviderApply,
+	OpEnvironmentMigrationTrafficProviderOptions,
+	OpEnvironmentMigrationTrafficProviderRead,
+	OpEnvironmentMigrationTrafficReadBack,
+	OpEnvironmentMigrationTrafficReadDNS,
+	OpEnvironmentMigrationTrafficStage,
+	OpEnvironmentMigrationVerifySource,
+	OpEnvironmentMigrationVerifyTarget,
+	OpEvaluateDatabaseResidency,
+	OpEvaluateReleaseDecision,
+	OpExportSarif,
 	OpExtendBranchEnvironment,
 	OpExtendSandbox,
+	OpGetAcmeDelegation,
+	OpGetAiSettings,
+	OpGetAlertMute,
+	OpGetAlertWebhook,
+	OpGetAutopilotSettings,
+	OpGetAwsDatabasePrimaryFence,
+	OpGetAwsDatabaseRouteChange,
+	OpGetAzureDatabasePeeringChange,
+	OpGetBackupEncryption,
+	OpGetBackupKms,
 	OpGetBaseSpec,
+	OpGetBranchEnvironmentLimit,
 	OpGetBranchEnvironments,
+	OpGetByok,
+	OpGetChangeSet,
+	OpGetCiLink,
+	OpGetCiManageRequest,
+	OpGetCloudConnection,
+	OpGetCloudConnectionOptions,
+	OpGetCloudServer,
+	OpGetComplianceChangeGate,
+	OpGetComplianceCodeGate,
+	OpGetComplianceControl,
+	OpGetComplianceException,
+	OpGetComplianceResidency,
+	OpGetComplianceSettings,
 	OpGetConfigFile,
+	OpGetCron,
+	OpGetDataPolicy,
 	OpGetDatabase,
+	OpGetDatabaseAssuranceResult,
+	OpGetDatabaseAudit,
+	OpGetDatabaseAzureVolumeGrowth,
+	OpGetDatabaseBackupReplicas,
+	OpGetDatabaseCA,
+	OpGetDatabaseChange,
+	OpGetDatabaseConnection,
+	OpGetDatabaseConnectionIntent,
+	OpGetDatabaseCredentials,
+	OpGetDatabaseEbsGrowth,
+	OpGetDatabaseEngineCapability,
+	OpGetDatabaseEvidence,
+	OpGetDatabaseExternal,
+	OpGetDatabaseGcpVolumeGrowth,
+	OpGetDatabaseHetznerVolumeGrowth,
+	OpGetDatabaseImportHandoff,
+	OpGetDatabaseImportUpload,
+	OpGetDatabaseLogin,
+	OpGetDatabaseMigrationCutover,
+	OpGetDatabaseMigrationIntent,
+	OpGetDatabaseOptions,
+	OpGetDatabasePoolers,
+	OpGetDatabasePower,
+	OpGetDatabasePreload,
+	OpGetDatabaseProtectionPolicy,
+	OpGetDatabaseQueryResult,
+	OpGetDatabaseRelayAllocation,
+	OpGetDatabaseReplica,
+	OpGetDatabaseResidencyPolicy,
+	OpGetDatabaseRetention,
+	OpGetDatabaseRotation,
+	OpGetDatabaseSchema,
+	OpGetDatabaseSession,
+	OpGetDatabaseSite,
+	OpGetDatabaseTopologyIntent,
+	OpGetDatabaseVolume,
+	OpGetDatabaseVolumeKey,
+	OpGetDatabaseVulnerabilities,
 	OpGetDeployRule,
 	OpGetDeployment,
+	OpGetDnsConnection,
+	OpGetDomainRules,
+	OpGetDrillSchedule,
+	OpGetEffectiveConfigStatus,
+	OpGetEmergencyDatabasePromotion,
+	OpGetEnrollmentTokenStatus,
 	OpGetEnv,
+	OpGetEnvironmentCloudServerRequest,
+	OpGetEnvironmentMigration,
+	OpGetEnvironmentMigrationApprovalOptions,
+	OpGetEnvironmentMigrationDatabasePreflight,
+	OpGetEnvironmentMigrationInventory,
+	OpGetEnvironmentMigrationInventoryIssuance,
+	OpGetEnvironmentMigrationRetirementReview,
+	OpGetEnvironmentMigrationReview,
+	OpGetEnvironmentMigrationStaging,
+	OpGetEnvironmentMigrationWorkflow,
 	OpGetEnvironmentTemplate,
+	OpGetGcpDatabasePeeringChange,
+	OpGetHaCluster,
+	OpGetHistoricalRollbackReview,
+	OpGetHostDatabaseFence,
+	OpGetInspection,
+	OpGetInvitation,
 	OpGetJob,
+	OpGetLogDrain,
+	OpGetLogRetention,
 	OpGetLogs,
 	OpGetMe,
+	OpGetMember,
+	OpGetMemberAccess,
+	OpGetMemberRequest,
+	OpGetNetworkEnvironmentKey,
+	OpGetNetworkMesh,
+	OpGetNetworkServer,
+	OpGetNetworkServiceEgress,
+	OpGetNetworkServiceRules,
+	OpGetPostgresFailback,
+	OpGetPreviewLimits,
+	OpGetPreviewSettings,
 	OpGetProject,
 	OpGetProtection,
+	OpGetRabbitCluster,
+	OpGetRegistryCredential,
+	OpGetRehearsalSchedule,
+	OpGetReleaseDecision,
+	OpGetReleaseRehearsal,
+	OpGetReplicaSet,
+	OpGetRepository,
 	OpGetReseal,
 	OpGetResolvedConfig,
 	OpGetSandbox,
 	OpGetSandboxSettings,
+	OpGetScanGate,
+	OpGetScim,
+	OpGetSecretSource,
+	OpGetServerSettings,
+	OpGetServerUpdatePolicy,
 	OpGetService,
+	OpGetServiceBuild,
+	OpGetServiceBuilder,
+	OpGetServiceScale,
 	OpGetServiceSpec,
+	OpGetServiceVolumes,
+	OpGetSharedConfig,
+	OpGetSharedConfigReseal,
+	OpGetSharedConfigRollout,
+	OpGetSourceImport,
+	OpGetSso,
+	OpGetSsoConnection,
+	OpGetStatusDomain,
+	OpGetStatusMaintenance,
 	OpGetStatusPage,
+	OpGetStatusWebhook,
 	OpGetTemplate,
 	OpGetTemplateStack,
+	OpGetTemplateUpgrade,
+	OpGetTwoPersonPolicy,
+	OpGetUpCloudDatabasePrimaryFence,
+	OpGetVolume,
+	OpGrowDatabaseVolume,
+	OpGrowHaMemory,
+	OpGrowHaStorage,
+	OpHoldTemplateStack,
+	OpImportBuildSecrets,
+	OpImportDatabaseDump,
+	OpImportDatabaseImportUpload,
+	OpImportEnvironmentVariables,
+	OpImportProjectVariables,
+	OpLeaveByok,
 	OpLinkDatabase,
+	OpLinkDatabaseReplica,
+	OpLinkHaCluster,
+	OpLinkRabbitCluster,
+	OpLinkReplicaSet,
+	OpListAcmeDelegations,
+	OpListAlerts,
 	OpListChannels,
+	OpListCiLinks,
+	OpListCloudConnections,
+	OpListCloudServers,
+	OpListCodeFindings,
 	OpListCrons,
+	OpListCustomerVexDocuments,
+	OpListCustomerVexIssuers,
+	OpListDatabaseAssuranceResults,
+	OpListDatabaseChanges,
+	OpListDatabaseConnectionIntents,
+	OpListDatabaseEngineCapabilities,
+	OpListDatabaseEvidence,
+	OpListDatabaseImportUploads,
+	OpListDatabaseLogins,
+	OpListDatabaseMigrationIntents,
+	OpListDatabaseProtectionPolicies,
+	OpListDatabaseResidencyPolicies,
+	OpListDatabaseSites,
+	OpListDatabaseTopologyIntents,
 	OpListDatabases,
 	OpListDeployments,
+	OpListDnsConnections,
 	OpListDomains,
+	OpListEnvironmentMigrations,
 	OpListEnvironmentTemplates,
 	OpListEnvironmentVariables,
 	OpListEnvironments,
+	OpListHaClusterPlacements,
 	OpListHolds,
+	OpListInspections,
+	OpListLogDrains,
+	OpListMemberPasskeys,
 	OpListMembers,
+	OpListOffsiteTargets,
 	OpListProjectMembers,
 	OpListProjectVariables,
 	OpListProjects,
+	OpListRegistries,
+	OpListRehearsalSchedules,
+	OpListRepositories,
 	OpListSandboxes,
+	OpListSecretSources,
 	OpListServers,
 	OpListServices,
+	OpListSharedConfig,
+	OpListSharedConfigAccess,
+	OpListSharedConfigRevisions,
+	OpListShares,
+	OpListSourceConnections,
+	OpListSourceImports,
 	OpListStorageTargets,
+	OpListTemplateStacks,
 	OpListTemplates,
+	OpMakeSourceImportLive,
+	OpObserveDatabaseSite,
+	OpObserveHostDatabaseFence,
+	OpOpenDatabaseSession,
 	OpOpenTemplateGate,
+	OpPatchDatabase,
+	OpPauseRehearsalSchedule,
+	OpPlanBuildSecretImport,
+	OpPlanCiConfigImport,
+	OpPlanConfigFile,
+	OpPlanDatabaseHaPlacement,
+	OpPlanEnvironmentVariableImport,
+	OpPlanProjectVariableImport,
+	OpPlanSharedConfigRecipients,
+	OpPlanStandaloneCompose,
+	OpPrepareConfigHandoff,
+	OpProbeDatabaseConnection,
+	OpPromoteVolumeRestore,
+	OpProvisionDatabaseHaPlacement,
+	OpPublishSharedConfig,
 	OpPutCron,
+	OpPutDatabaseAssuranceResult,
+	OpPutDatabaseConnectionIntent,
+	OpPutDatabaseEngineCapability,
+	OpPutDatabaseEvidence,
+	OpPutDatabaseMigrationIntent,
+	OpPutDatabaseProtectionPolicy,
+	OpPutDatabaseResidencyPolicy,
+	OpPutDatabaseSite,
+	OpPutDatabaseTopologyIntent,
+	OpPutOffsiteTarget,
 	OpPutStorageTarget,
+	OpQueryDatabase,
+	OpRaiseServerSettingsCeiling,
+	OpReadDatabaseImportUploadSigned,
+	OpReadEnvironmentMigrationCron,
+	OpReadEnvironmentMigrationRollback,
+	OpReadSourceImportSync,
 	OpReapplyConfigFile,
+	OpReconcileDatabaseConnection,
+	OpReconcileDeployment,
+	OpReconnectDatabasePooler,
+	OpRecoverEnvironmentMigrationDatabasePromotion,
+	OpRefreshSecretValues,
+	OpRehearseSourceImport,
+	OpReleaseTemplateStack,
+	OpRemoveAiEndpoint,
+	OpRemoveAiProviderKey,
+	OpRemoveDatabasePooler,
 	OpRemoveDomain,
+	OpRemoveMember,
 	OpRemoveProjectRole,
+	OpRemoveRabbitNode,
+	OpRemoveRegistryHost,
+	OpRemoveServiceBuildSecret,
+	OpRemoveStatusDomain,
+	OpRepairHaRouters,
+	OpReplaceRegistryCredential,
+	OpRequestAwsDatabasePrimaryFence,
+	OpRequestAwsDatabaseRoutes,
+	OpRequestAzureDatabasePeering,
+	OpRequestCiConfigImport,
+	OpRequestComplianceException,
+	OpRequestDatabaseAzureVolumeGrowth,
+	OpRequestDatabaseConnection,
+	OpRequestDatabaseCredentials,
+	OpRequestDatabaseEbsGrowth,
+	OpRequestDatabaseGcpVolumeGrowth,
+	OpRequestDatabaseHetznerVolumeGrowth,
+	OpRequestDatabaseMigrationCutover,
+	OpRequestDatabaseMigrationFinalization,
+	OpRequestDatabaseRelayAllocation,
+	OpRequestDatabaseReplica,
+	OpRequestDatabaseReplicaPromotion,
+	OpRequestDatabaseRuntimeLock,
+	OpRequestEmergencyDatabasePromotion,
+	OpRequestEnvironmentCloudServer,
+	OpRequestEnvironmentMigrationReview,
+	OpRequestGcpDatabasePeering,
+	OpRequestHostDatabaseFence,
 	OpRequestLogs,
+	OpRequestPostgresFailback,
+	OpRequestSharedConfigAccess,
+	OpRequestSharedConfigReseal,
+	OpRequestUpCloudDatabasePrimaryFence,
+	OpRequestVolumeBackup,
+	OpRequestVolumeRestore,
+	OpRequestVolumeRestoreDrill,
+	OpRequireDatabaseTLS,
 	OpReseal,
+	OpResendBackupEncryption,
+	OpResendBackupKms,
+	OpReserveEnvironmentMigration,
+	OpResetComplianceChangeGate,
+	OpResetComplianceCodeGate,
+	OpResizeDatabase,
 	OpRestart,
 	OpRestoreDatabase,
+	OpRestoreMemberPasskey,
+	OpRestoreSharedConfig,
+	OpResumeFencedDatabasePrimary,
+	OpResumeRehearsalSchedule,
+	OpRevokeComplianceException,
+	OpRevokeDatabaseLogin,
+	OpRevokeInvitation,
+	OpRevokeMemberPasskey,
+	OpRevokeScimToken,
+	OpRevokeShare,
+	OpRollBackSourceImport,
+	OpRollOutSharedConfig,
 	OpRollback,
+	OpRollbackTemplateStack,
+	OpRotateDatabaseCA,
+	OpRotateDatabasePassword,
+	OpRotateNetworkEnvironmentKey,
 	OpRoutingTest,
+	OpSetAiActiveProvider,
+	OpSetAiBudget,
+	OpSetAiEndpoint,
+	OpSetAiProviderKey,
+	OpSetAiProviderModels,
+	OpSetAutopilotSettings,
+	OpSetBackupEncryption,
+	OpSetBackupKms,
 	OpSetBaseSpec,
 	OpSetBranchEnvironmentLimit,
 	OpSetBranchEnvironments,
+	OpSetByokSigner,
+	OpSetComplianceChangeGate,
+	OpSetComplianceCodeGate,
+	OpSetComplianceControl,
+	OpSetComplianceResidency,
+	OpSetComplianceSettings,
+	OpSetDataPolicy,
+	OpSetDatabaseAudit,
+	OpSetDatabaseBackupReplicas,
+	OpSetDatabaseExternal,
+	OpSetDatabaseMaxConnections,
+	OpSetDatabaseOptions,
+	OpSetDatabasePooler,
+	OpSetDatabasePreload,
+	OpSetDatabaseRetention,
+	OpSetDatabaseVolumeKey,
 	OpSetDeployRule,
+	OpSetDomainRules,
+	OpSetDrillSchedule,
 	OpSetEnv,
 	OpSetEnvironmentVariable,
+	OpSetHaSync,
+	OpSetLogRetention,
+	OpSetMemberRestriction,
+	OpSetNetworkIngress,
+	OpSetNetworkPorts,
+	OpSetNetworkServiceEgress,
+	OpSetNetworkServiceRules,
+	OpSetNetworkTunnel,
+	OpSetPreviewLimits,
+	OpSetPreviewSettings,
 	OpSetProjectRole,
 	OpSetProjectVariable,
 	OpSetProtection,
+	OpSetReplicaSetPriorities,
 	OpSetSandboxSettings,
+	OpSetScanGate,
+	OpSetScanGateAllow,
+	OpSetScimToken,
+	OpSetSecretSource,
+	OpSetServerSettingsExposure,
+	OpSetServerSettingsIsolation,
+	OpSetServerSettingsKeyProtection,
+	OpSetServerSettingsTailscale,
+	OpSetServerUpdatePolicy,
+	OpSetServiceBuildSecret,
+	OpSetServiceBuilder,
+	OpSetServiceScale,
 	OpSetServiceSpec,
+	OpSetServiceVolumes,
+	OpSetShareEnd,
+	OpSetSsoBreakglass,
+	OpSetSsoEnforcement,
 	OpSetStatusPage,
 	OpSetTemplateGatePassword,
+	OpSetTwoPersonPolicy,
+	OpSetVolumeReplicas,
+	OpShareNetworkEnvironmentKey,
+	OpSignAutopilotRebootWindow,
+	OpSignDatabaseImportUpload,
+	OpStageEnvironmentMigrationCron,
+	OpStageSharedConfig,
 	OpStart,
+	OpStartComplianceProgram,
+	OpStartDatabase,
+	OpStartDatabaseImportUpload,
+	OpStartEnvironmentMigrationWorkflow,
+	OpStartHistoricalRollbackReview,
+	OpStartInspection,
+	OpStartReleaseRehearsal,
+	OpStartSourceImport,
 	OpStop,
+	OpStopDatabase,
 	OpStreamLogs,
+	OpSubmitCustomerVexDocument,
+	OpSubmitDatabaseChange,
+	OpSubmitHistoricalRollback,
+	OpSubmitReleaseObservation,
+	OpSwitchoverDatabaseTopology,
+	OpSwitchoverHaCluster,
+	OpSyncDomainDns,
+	OpTestByokSigner,
+	OpTestStorageTarget,
+	OpTransferService,
+	OpUndoRabbitCluster,
 	OpUnlinkDatabase,
+	OpUnlinkDatabaseReplica,
+	OpUnlinkHaCluster,
+	OpUnlinkRabbitCluster,
+	OpUnlinkReplicaSet,
+	OpUpdateAlertMute,
+	OpUpdateAlertWebhook,
 	OpUpdateChannel,
+	OpUpdateCiLink,
+	OpUpdateCloudConnection,
+	OpUpdateDatabase,
+	OpUpdateDomain,
 	OpUpdateEnvironment,
+	OpUpdateMember,
 	OpUpdateProject,
 	OpUpdateServiceSource,
+	OpUpdateSsoConnection,
+	OpUpdateSsoSettings,
 	OpUpdateStatusComponent,
+	OpUpdateTemplateStack,
 	OpUploadSarif,
 	OpValidateConfigFile,
+	OpVerifyCloudConnection,
+	OpVerifyEnvironmentMigrationDatabaseBackup,
+	OpVerifySsoDomain,
+	OpWithdrawEnvironmentMigrationReview,
 }

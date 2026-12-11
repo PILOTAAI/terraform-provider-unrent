@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"errors"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -46,6 +47,9 @@ type storageTargetAPI struct {
 	Region   *string `json:"region"`
 	Endpoint *string `json:"endpoint"`
 	State    string  `json:"state"`
+	Jobs     struct {
+		Set string `json:"set"`
+	} `json:"jobs"`
 }
 
 func (r *storageTargetResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -55,7 +59,7 @@ func (r *storageTargetResource) Metadata(_ context.Context, req resource.Metadat
 func (r *storageTargetResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	replace := []planmodifier.String{stringplanmodifier.RequiresReplace()}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "An S3-compatible bucket (AWS, Cloudflare R2, Backblaze B2 or any S3 endpoint) a server backs databases up to. The keys are write-only: sealed to that server before they are sent, never in the plan or the state. Every change is a policy job: the provider prints the approval page and waits for an approver's passkey. The server must encrypt backups first (Settings → Backup encryption).",
+		MarkdownDescription: "An S3-compatible bucket (AWS, Cloudflare R2, Backblaze B2 or any S3 endpoint) a server backs databases up to. The keys are write-only: sealed to that server before they are sent, never in the plan or the state. Every change is a policy job: the provider prints the approval page and waits for an approver's passkey. The server must encrypt backups first (Settings → Backup encryption)." + serverKeyCheckDoc,
 		Attributes: map[string]schema.Attribute{
 			"id":        schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 			"server_id": schema.StringAttribute{Required: true, PlanModifiers: replace, Validators: []validator.String{agentValidator()}},
@@ -115,16 +119,18 @@ func (r *storageTargetResource) set(m *storageTargetModel, t *storageTargetAPI) 
 	m.State = types.StringValue(t.State)
 }
 
-func (r *storageTargetResource) put(ctx context.Context, m *storageTargetModel, keyID, secret string) error {
-	recipient, err := serverRecipient(ctx, r.c, m.ServerID.ValueString())
+// put seals the credentials to the server (once trust has checked its signature over its key, docs/agent-keys.md §8.1),
+// sends them and waits for the server's test.
+func (r *storageTargetResource) put(ctx context.Context, m *storageTargetModel, keyID, secret string, credentialRotation bool, trust *sealTrust) error {
+	recipient, err := serverRecipient(ctx, r.c, trust, m.ServerID.ValueString())
 	if err != nil {
 		return err
 	}
-	ak, err := client.Seal(recipient, keyID)
+	ak, err := client.SealBound(recipient, client.Binding{Org: r.c.Org, Kind: "storage.credential", Name: "access_key_id"}, keyID) // NV-28
 	if err != nil {
 		return err
 	}
-	sk, err := client.Seal(recipient, secret)
+	sk, err := client.SealBound(recipient, client.Binding{Org: r.c.Org, Kind: "storage.credential", Name: "secret_access_key"}, secret)
 	if err != nil {
 		return err
 	}
@@ -133,6 +139,9 @@ func (r *storageTargetResource) put(ctx context.Context, m *storageTargetModel, 
 		if s := str(v); s != "" {
 			b[k] = s
 		}
+	}
+	if credentialRotation {
+		b["credential_rotation"] = true
 	}
 	if !m.ForcePathStyle.IsNull() && !m.ForcePathStyle.IsUnknown() {
 		b["force_path_style"] = m.ForcePathStyle.ValueBool()
@@ -148,17 +157,32 @@ func (r *storageTargetResource) put(ctx context.Context, m *storageTargetModel, 
 	if appr != nil {
 		ids = appr.JobIDs()
 	}
+	if len(ids) != 1 || ids[0] == "" {
+		return errors.New("Unrent did not return the storage configuration job")
+	}
 	if err := r.c.WaitJobs(ctx, ids); err != nil {
 		return err
 	}
-	t, err := r.find(ctx, m.ServerID.ValueString(), m.TargetID.ValueString())
-	if err != nil {
-		return err
+	for i := 0; ; i++ {
+		t, err := r.find(ctx, m.ServerID.ValueString(), m.TargetID.ValueString())
+		if err != nil {
+			return err
+		}
+		if t == nil || t.Jobs.Set != ids[0] {
+			return errors.New("the storage target was removed or changed before verification")
+		}
+		switch t.State {
+		case "ok":
+			r.set(m, t)
+			return nil
+		case "pending_approval", "configuring", "testing":
+			if err := r.c.Tick(ctx, i); err != nil {
+				return err
+			}
+		default:
+			return errors.New("storage target verification failed; open Settings → Storage targets to inspect or retry the probe")
+		}
 	}
-	if t != nil {
-		r.set(m, t)
-	}
-	return nil
 }
 
 func (r *storageTargetResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -170,7 +194,10 @@ func (r *storageTargetResource) Create(ctx context.Context, req resource.CreateR
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.put(ctx, &m, str(ak), str(sk)); err != nil {
+	trust := newSealTrust(ctx, r.c, nil) // a new resource has pinned nothing: the server's key is pinned on first use
+	err := r.put(ctx, &m, str(ak), str(sk), false, trust)
+	trust.finish(ctx, resp.Private, &resp.Diagnostics)
+	if err != nil {
 		fail(&resp.Diagnostics, "Setting the storage target failed", err)
 		return
 	}
@@ -178,15 +205,22 @@ func (r *storageTargetResource) Create(ctx context.Context, req resource.CreateR
 }
 
 func (r *storageTargetResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var m storageTargetModel
+	var m, prior storageTargetModel
 	var ak, sk types.String
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &m)...)
+	resp.Diagnostics.Append(req.State.Get(ctx, &prior)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("access_key_id_wo"), &ak)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("secret_access_key_wo"), &sk)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.put(ctx, &m, str(ak), str(sk)); err != nil {
+	credentialRotation := m.CredentialsVersion != prior.CredentialsVersion && m.Provider == prior.Provider &&
+		m.Bucket == prior.Bucket && m.Region == prior.Region && m.Prefix == prior.Prefix && m.Endpoint == prior.Endpoint &&
+		m.ForcePathStyle == prior.ForcePathStyle && m.StorageClass == prior.StorageClass && m.Versioning == prior.Versioning
+	trust := newSealTrust(ctx, r.c, req.Private)
+	err := r.put(ctx, &m, str(ak), str(sk), credentialRotation, trust)
+	trust.finish(ctx, resp.Private, &resp.Diagnostics)
+	if err != nil {
 		fail(&resp.Diagnostics, "Changing the storage target failed", err)
 		return
 	}

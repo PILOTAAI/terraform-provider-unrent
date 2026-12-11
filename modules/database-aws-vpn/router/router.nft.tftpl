@@ -1,0 +1,44 @@
+add table inet unrent_db_vpn
+delete table inet unrent_db_vpn
+table inet unrent_db_vpn {
+  set tunnels {
+    type ifname
+    elements = { ${join(", ", [for tunnel in tunnels : "\"${tunnel.name}\""])} }
+  }
+%{ if lan_backup != null ~}
+  set database_lan {
+    type ifname
+    elements = { ${jsonencode(lan_interface)}, ${jsonencode(lan_backup.interface)} }
+  }
+%{ endif ~}
+
+  chain input {
+    type filter hook input priority filter; policy accept;
+%{ for tunnel in tunnels ~}
+    iifname "${tunnel.name}" ip saddr ${tunnel.aws_inside} ip daddr ${tunnel.customer_inside} tcp dport 179 ct state { new, established } accept
+    iifname "${tunnel.name}" ip saddr ${tunnel.aws_inside} ip daddr ${tunnel.customer_inside} tcp sport 179 ct state established accept
+%{ endfor ~}
+    iifname @tunnels drop
+    tcp dport 179 drop
+  }
+
+  chain output {
+    type filter hook output priority filter; policy accept;
+%{ for tunnel in tunnels ~}
+    oifname "${tunnel.name}" ip saddr ${tunnel.customer_inside} ip daddr ${tunnel.aws_inside} tcp dport 179 ct state { new, established } accept
+    oifname "${tunnel.name}" ip saddr ${tunnel.customer_inside} ip daddr ${tunnel.aws_inside} tcp sport 179 ct state established accept
+    ip daddr ${tunnel.aws_inside} drop
+%{ endfor ~}
+    oifname @tunnels drop
+    ip daddr ${aws_ip} drop
+  }
+
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ct state invalid drop
+    iifname ${lan_match} oifname @tunnels ip saddr ${onprem_ip} ip daddr ${aws_ip} meta l4proto tcp ct original proto-dst ${database_port} tcp flags & syn == syn tcp option maxseg size > 1350 tcp option maxseg size set 1350
+    iifname @tunnels oifname ${lan_match} ip saddr ${aws_ip} ip daddr ${onprem_ip} meta l4proto tcp ct original proto-dst ${database_port} tcp flags & syn == syn tcp option maxseg size > 1350 tcp option maxseg size set 1350
+    iifname ${lan_match} oifname @tunnels ip saddr ${onprem_ip} ip daddr ${aws_ip} meta l4proto tcp ct original proto-dst ${database_port} ct state { new, established } accept
+    iifname @tunnels oifname ${lan_match} ip saddr ${aws_ip} ip daddr ${onprem_ip} meta l4proto tcp ct original proto-dst ${database_port} ct state { new, established } accept
+  }
+}

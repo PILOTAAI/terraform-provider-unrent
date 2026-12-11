@@ -32,6 +32,9 @@ type domainModel struct {
 	WWW         types.Bool   `tfsdk:"www"`
 	State       types.String `tfsdk:"state"`
 	Records     types.List   `tfsdk:"records"`
+	// P22 D: automatic DNS through a DNS connection (domain_dns.go)
+	DNSConnectionID  types.String `tfsdk:"dns_connection_id"`
+	DNSRecordsSynced types.Bool   `tfsdk:"dns_records_synced"`
 }
 
 type domainAPI struct {
@@ -60,11 +63,14 @@ func (r *domainResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 		Attributes: map[string]schema.Attribute{
 			"id":          schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 			"host":        schema.StringAttribute{Required: true, PlanModifiers: replace, Validators: []validator.String{stringvalidator.RegexMatches(hostRe, "a lower-case domain name such as app.example.com, or *.example.com")}},
-			"environment": schema.StringAttribute{Required: true, PlanModifiers: replace, Validators: []validator.String{envValidator()}},
-			"service":     schema.StringAttribute{Required: true, PlanModifiers: replace, Validators: []validator.String{nameValidator()}},
+			"environment": schema.StringAttribute{Required: true, Validators: []validator.String{envValidator()}, MarkdownDescription: "Changed in place (with `service`): the domain, and its www, route to the new service and keep their ownership, verification and rules. Refused when its rules would not hold there (basic auth sealed to other servers, forward auth to another environment's service, a tunnel route): change `unrent_domain_rules` first."},
+			"service":     schema.StringAttribute{Required: true, Validators: []validator.String{nameValidator()}, MarkdownDescription: "Changed in place, like `environment`. Point the DNS records at the new service's servers if they differ (`records` shows them)."},
 			"www":         schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false), PlanModifiers: []planmodifier.Bool{boolplanmodifier.RequiresReplace()}},
 			"state":       schema.StringAttribute{Computed: true, MarkdownDescription: "pending, verified, active, …"},
 			"records":     schema.ListAttribute{Computed: true, ElementType: recordType, MarkdownDescription: "DNS records to create: the ownership TXT record, then A/AAAA (or a CNAME alternative)."},
+			// P22 D: automatic DNS through a DNS connection (domain_dns.go)
+			"dns_connection_id":  domainDNSConnectionIDAttribute(),
+			"dns_records_synced": domainDNSRecordsSyncedAttribute(),
 		},
 	}
 }
@@ -129,6 +135,7 @@ func (r *domainResource) Create(ctx context.Context, req resource.CreateRequest,
 	// With www the API adds the apex first, then www.<apex>; the resource is the apex.
 	r.set(ctx, &m, &out.Domains[0], out.Domains[1:])
 	m.WWW = types.BoolValue(len(out.Domains) > 1)
+	r.domainDNSSync(ctx, &m, &resp.Diagnostics) // P22 D
 	resp.Diagnostics.Append(resp.State.Set(ctx, &m)...)
 }
 
@@ -170,9 +177,53 @@ func (r *domainResource) Read(ctx context.Context, req resource.ReadRequest, res
 	resp.Diagnostics.Append(resp.State.Set(ctx, &m)...)
 }
 
+// Update routes the domain to another service in place (docs/terraform-v2.md §3.B): PATCH /domains/{host}, then the
+// route tables of the servers it leaves and reaches (jobs, waited for; held ones need their approval).
 func (r *domainResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var m domainModel
+	var m, prior domainModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &m)...)
+	resp.Diagnostics.Append(req.State.Get(ctx, &prior)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	// P22 D: only the DNS connection changed (or its records are due again): no move.
+	if m.Environment.Equal(prior.Environment) && m.Service.Equal(prior.Service) {
+		m.State, m.Records = prior.State, prior.Records
+		r.domainDNSSync(ctx, &m, &resp.Diagnostics)
+		resp.Diagnostics.Append(resp.State.Set(ctx, &m)...)
+		return
+	}
+	var out struct {
+		Domains []domainAPI `json:"domains"`
+		Jobs    []string    `json:"jobs"`
+	}
+	body := map[string]any{"env": m.Environment.ValueString(), "service": m.Service.ValueString()}
+	appr, err := r.c.Do(ctx, client.OpUpdateDomain, client.Params{"host": m.Host.ValueString()}, body, &out)
+	if err != nil {
+		fail(&resp.Diagnostics, "Routing the domain to the new service failed", err)
+		return
+	}
+	ids := out.Jobs
+	if appr != nil {
+		ids = appr.JobIDs()
+	}
+	if err := r.c.WaitJobs(ctx, ids); err != nil {
+		fail(&resp.Diagnostics, "The servers did not take the domain's new route", err)
+		return
+	}
+	if appr != nil || len(out.Domains) == 0 {
+		d, err := r.find(ctx, m.Environment.ValueString(), m.Host.ValueString())
+		if err == nil && d == nil {
+			err = errorf("the domain is gone")
+		}
+		if err != nil {
+			fail(&resp.Diagnostics, "Reading the domain after the move failed", err)
+			return
+		}
+		out.Domains = []domainAPI{*d}
+	}
+	r.set(ctx, &m, &out.Domains[0], out.Domains[1:])
+	r.domainDNSSync(ctx, &m, &resp.Diagnostics) // P22 D: the new servers' addresses
 	resp.Diagnostics.Append(resp.State.Set(ctx, &m)...)
 }
 

@@ -1,0 +1,325 @@
+{
+  "unrent_branch_environments": {
+    "version": 0,
+    "attributes": {
+      "id": "tftypes.String",
+      "project_id": "tftypes.String",
+      "rule": "block",
+      "rule.allow_secrets": "tftypes.List[tftypes.String]",
+      "rule.exclude": "tftypes.List[tftypes.String]",
+      "rule.from": "tftypes.String",
+      "rule.id": "tftypes.String",
+      "rule.include": "tftypes.List[tftypes.String]",
+      "rule.max_open": "tftypes.Number",
+      "rule.repo": "tftypes.String",
+      "rule.reset_on_push": "tftypes.Bool",
+      "rule.server_id": "tftypes.String",
+      "rule.ttl_hours": "tftypes.Number"
+    }
+  },
+  "unrent_cron": {
+    "version": 0,
+    "attributes": {
+      "command": "tftypes.List[tftypes.String]",
+      "environment": "tftypes.String",
+      "id": "tftypes.String",
+      "name": "tftypes.String",
+      "schedule": "tftypes.String",
+      "service": "tftypes.String",
+      "state": "tftypes.String",
+      "timeout_s": "tftypes.Number"
+    }
+  },
+  "unrent_database": {
+    "version": 0,
+    "attributes": {
+      "connection_values": "tftypes.Map[tftypes.String]",
+      "engine": "tftypes.String",
+      "environment": "tftypes.String",
+      "final_backup": "tftypes.String",
+      "id": "tftypes.String",
+      "keep_days": "tftypes.Number",
+      "memory_mb": "tftypes.Number",
+      "name": "tftypes.String",
+      "secret_names": "tftypes.List[tftypes.String]",
+      "server_id": "tftypes.String",
+      "state": "tftypes.String",
+      "storage_id": "tftypes.String",
+      "version": "tftypes.String"
+    }
+  },
+  "unrent_database_link": {
+    "version": 0,
+    "attributes": {
+      "apply": "tftypes.Bool",
+      "database": "tftypes.String",
+      "environment": "tftypes.String",
+      "id": "tftypes.String",
+      "names": "tftypes.List[tftypes.String]",
+      "service": "tftypes.String"
+    }
+  },
+  "unrent_domain": {
+    "version": 0,
+    "attributes": {
+      "environment": "tftypes.String",
+      "host": "tftypes.String",
+      "id": "tftypes.String",
+      "records": "tftypes.List[tftypes.Object[\"name\":tftypes.String, \"type\":tftypes.String, \"value\":tftypes.String]]",
+      "service": "tftypes.String",
+      "state": "tftypes.String",
+      "www": "tftypes.Bool"
+    }
+  },
+  "unrent_environment": {
+    "version": 0,
+    "attributes": {
+      "approvals": "tftypes.Number",
+      "clone_from": "tftypes.String",
+      "colour": "tftypes.String",
+      "description": "tftypes.String",
+      "id": "tftypes.String",
+      "kind": "tftypes.String",
+      "label": "tftypes.String",
+      "name": "tftypes.String",
+      "network": "tftypes.String",
+      "project_id": "tftypes.String",
+      "protected": "tftypes.Bool",
+      "template_id": "tftypes.String",
+      "tier": "tftypes.String"
+    }
+  },
+  "unrent_environment_protection": {
+    "version": 0,
+    "attributes": {
+      "branches": "tftypes.List[tftypes.String]",
+      "bypass_approvals": "tftypes.Number",
+      "checks": "tftypes.String",
+      "environment": "tftypes.String",
+      "freeze": "block",
+      "freeze.end_cron": "tftypes.String",
+      "freeze.start_cron": "tftypes.String",
+      "freeze.timezone": "tftypes.String",
+      "id": "tftypes.String",
+      "images": "tftypes.String",
+      "prevent_self_approval": "tftypes.Bool",
+      "promote_from": "tftypes.List[tftypes.String]",
+      "semver": "tftypes.String",
+      "tags": "tftypes.List[tftypes.String]",
+      "wait_timer_minutes": "tftypes.Number"
+    }
+  },
+  "unrent_environment_template": {
+    "version": 0,
+    "attributes": {
+      "from_environment": "tftypes.String",
+      "id": "tftypes.String",
+      "name": "tftypes.String",
+      "project_id": "tftypes.String",
+      "spec": "tftypes.String"
+    }
+  },
+  "unrent_notification_channel": {
+    "version": 0,
+    "attributes": {
+      "display": "tftypes.String",
+      "enabled": "tftypes.Bool",
+      "id": "tftypes.String",
+      "min_severity": "tftypes.String",
+      "name": "tftypes.String",
+      "settings_version": "tftypes.String",
+      "settings_wo": "tftypes.Map[tftypes.String]",
+      "type": "tftypes.String"
+    }
+  },
+  "unrent_postgres_ha": {
+    "version": 0,
+    "attributes": {
+      "encrypted": "tftypes.Bool",
+      "environment": "tftypes.String",
+      "host": "tftypes.String",
+      "id": "tftypes.String",
+      "memory_mb": "tftypes.Number",
+      "name": "tftypes.String",
+      "port": "tftypes.Number",
+      "server_ids": "tftypes.List[tftypes.String]",
+      "state": "tftypes.String",
+      "storage_id": "tftypes.String",
+      "synchronous": "tftypes.Bool",
+      "version": "tftypes.String"
+    }
+  },
+  "unrent_postgres_ha_link": {
+    "version": 0,
+    "attributes": {
+      "apply": "tftypes.Bool",
+      "cluster": "tftypes.String",
+      "environment": "tftypes.String",
+      "id": "tftypes.String",
+      "names": "tftypes.List[tftypes.String]",
+      "service": "tftypes.String"
+    }
+  },
+  "unrent_project": {
+    "version": 0,
+    "attributes": {
+      "environments": "tftypes.List[tftypes.String]",
+      "id": "tftypes.String",
+      "name": "tftypes.String"
+    }
+  },
+  "unrent_project_role": {
+    "version": 0,
+    "attributes": {
+      "id": "tftypes.String",
+      "project_id": "tftypes.String",
+      "role": "tftypes.String",
+      "user_id": "tftypes.String"
+    }
+  },
+  "unrent_sandbox_settings": {
+    "version": 0,
+    "attributes": {
+      "id": "tftypes.String",
+      "max_hours": "tftypes.Number",
+      "max_open": "tftypes.Number",
+      "per_project": "tftypes.Number",
+      "server_ids": "tftypes.Set[tftypes.String]",
+      "ttl_hours": "tftypes.Number"
+    }
+  },
+  "unrent_service": {
+    "version": 0,
+    "attributes": {
+      "environment": "tftypes.String",
+      "health_check_path": "tftypes.String",
+      "id": "tftypes.String",
+      "image": "tftypes.String",
+      "live_digest": "tftypes.String",
+      "memory_mb": "tftypes.Number",
+      "name": "tftypes.String",
+      "override_file": "tftypes.Bool",
+      "port": "tftypes.Number",
+      "recipient": "tftypes.String",
+      "registry_credential_id": "tftypes.String",
+      "repository": "nested",
+      "repository.auto_deploy": "tftypes.Bool",
+      "repository.branch": "tftypes.String",
+      "repository.connection": "tftypes.String",
+      "repository.deploy_rule": "nested",
+      "repository.dockerfile": "tftypes.String",
+      "repository.installation_id": "tftypes.Number",
+      "repository.repo_id": "tftypes.String",
+      "repository.root_dir": "tftypes.String",
+      "repository.type": "tftypes.String",
+      "repository.url": "tftypes.String",
+      "repository_access_token_wo": "tftypes.String",
+      "server_id": "tftypes.String",
+      "state": "tftypes.String",
+      "wait_for_deployment": "tftypes.Bool"
+    }
+  },
+  "unrent_service_build": {
+    "version": 0,
+    "attributes": {
+      "build_secret_names": "tftypes.List[tftypes.String]",
+      "build_secrets_version": "tftypes.String",
+      "build_secrets_wo": "tftypes.Map[tftypes.String]",
+      "builds_on": "tftypes.String",
+      "environment": "tftypes.String",
+      "id": "tftypes.String",
+      "service": "tftypes.String"
+    }
+  },
+  "unrent_service_variables": {
+    "version": 0,
+    "attributes": {
+      "apply": "tftypes.Bool",
+      "config_version": "tftypes.Number",
+      "environment": "tftypes.String",
+      "id": "tftypes.String",
+      "override_file": "tftypes.Bool",
+      "secret_names": "tftypes.List[tftypes.String]",
+      "secrets_version": "tftypes.String",
+      "secrets_wo": "tftypes.Map[tftypes.String]",
+      "service": "tftypes.String",
+      "variables": "tftypes.Map[tftypes.String]"
+    }
+  },
+  "unrent_status_component": {
+    "version": 0,
+    "attributes": {
+      "description": "tftypes.String",
+      "id": "tftypes.String",
+      "name": "tftypes.String",
+      "position": "tftypes.Number",
+      "probe": "nested",
+      "probe.host": "tftypes.String",
+      "probe.path": "tftypes.String",
+      "service": "nested",
+      "service.environment": "tftypes.String",
+      "service.name": "tftypes.String",
+      "state": "tftypes.String"
+    }
+  },
+  "unrent_status_page": {
+    "version": 0,
+    "attributes": {
+      "description": "tftypes.String",
+      "enabled": "tftypes.Bool",
+      "id": "tftypes.String",
+      "slug": "tftypes.String",
+      "title": "tftypes.String",
+      "url": "tftypes.String"
+    }
+  },
+  "unrent_storage_target": {
+    "version": 0,
+    "attributes": {
+      "access_key_id_wo": "tftypes.String",
+      "bucket": "tftypes.String",
+      "credentials_version": "tftypes.String",
+      "endpoint": "tftypes.String",
+      "force_path_style": "tftypes.Bool",
+      "id": "tftypes.String",
+      "prefix": "tftypes.String",
+      "region": "tftypes.String",
+      "secret_access_key_wo": "tftypes.String",
+      "server_id": "tftypes.String",
+      "state": "tftypes.String",
+      "storage_class": "tftypes.String",
+      "storage_provider": "tftypes.String",
+      "target_id": "tftypes.String",
+      "versioning": "tftypes.String"
+    }
+  },
+  "unrent_variables": {
+    "version": 0,
+    "attributes": {
+      "environment": "tftypes.String",
+      "id": "tftypes.String",
+      "override_file": "tftypes.Bool",
+      "project_id": "tftypes.String",
+      "scope": "tftypes.String",
+      "secret_names": "tftypes.List[tftypes.String]",
+      "secrets_version": "tftypes.String",
+      "secrets_wo": "tftypes.Map[tftypes.String]",
+      "variables": "tftypes.Map[tftypes.String]"
+    }
+  },
+  "unrent_volume": {
+    "version": 0,
+    "attributes": {
+      "docker_volume": "tftypes.String",
+      "environment": "tftypes.String",
+      "id": "tftypes.String",
+      "interval_hours": "tftypes.Number",
+      "name": "tftypes.String",
+      "replicas": "tftypes.List[tftypes.String]",
+      "server_id": "tftypes.String",
+      "sqlite": "tftypes.List[tftypes.String]",
+      "state": "tftypes.String",
+      "storage_id": "tftypes.String"
+    }
+  }
+}

@@ -51,7 +51,7 @@ func (r *channelResource) Metadata(_ context.Context, req resource.MetadataReque
 
 func (r *channelResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "A channel every alert of the organisation goes to: Slack, Discord, Microsoft Teams, Telegram, ntfy, Pushover or PagerDuty. Its settings (webhook URLs, tokens) are write-only: sent once, checked and sealed by Unrent, never returned, never in the plan or state. Changing `settings_version` replaces the channel with the new settings. Needs an org admin.",
+		MarkdownDescription: "A channel every alert of the organisation goes to: Slack, Discord, Microsoft Teams, Telegram, ntfy, Pushover or PagerDuty. Its settings (webhook URLs, tokens) are write-only: sent once, checked and sealed by Unrent, never returned, never in the plan or state. Changing `settings_version` sends the new settings to the same channel (checked and sealed again by Unrent). Needs an org admin.",
 		Attributes: map[string]schema.Attribute{
 			"id":           schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 			"type":         schema.StringAttribute{Required: true, PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()}, Validators: []validator.String{stringvalidator.OneOf("slack", "discord", "teams", "telegram", "ntfy", "pushover", "pagerduty")}},
@@ -62,10 +62,24 @@ func (r *channelResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required: true, WriteOnly: true, Sensitive: true, ElementType: types.StringType,
 				MarkdownDescription: "slack, discord, teams: `url`; ntfy: `url` and optional `token`; telegram: `bot_token`, `chat_id`; pushover: `token`, `user`; pagerduty: `routing_key`.",
 			},
-			"settings_version": schema.StringAttribute{Optional: true, PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()}, MarkdownDescription: "Change it to replace the channel with new `settings_wo`."},
+			"settings_version": schema.StringAttribute{Optional: true, MarkdownDescription: "Change it to send the current `settings_wo` to the channel (in place; the channel keeps its id)."},
 			"display":          schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}, MarkdownDescription: "A masked hint of the destination."},
 		},
 	}
+}
+
+// ModifyPlan: new settings (a new settings_version) change the masked display hint, so it is known only after apply.
+func (r *channelResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
+		return
+	}
+	var plan, st channelModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(req.State.Get(ctx, &st)...)
+	if resp.Diagnostics.HasError() || plan.SettingsVersion.Equal(st.SettingsVersion) {
+		return
+	}
+	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("display"), types.StringUnknown())...)
 }
 
 func (r *channelResource) set(m *channelModel, c *channelAPI) {
@@ -137,6 +151,16 @@ func (r *channelResource) Update(ctx context.Context, req resource.UpdateRequest
 	b := map[string]any{"min_severity": m.MinSeverity.ValueString(), "enabled": m.Enabled.ValueBool()}
 	if n := str(m.Name); n != "" {
 		b["name"] = n
+	}
+	// A new settings_version sends the write-only settings (read from the configuration; never in plan or state).
+	if !m.SettingsVersion.Equal(st.SettingsVersion) {
+		var wo types.Map
+		resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("settings_wo"), &wo)...)
+		settings := mapOf(ctx, wo, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		b["settings"] = settings
 	}
 	var c channelAPI
 	if _, err := r.c.Do(ctx, client.OpUpdateChannel, client.Params{"channel": st.ID.ValueString()}, b, &c); err != nil {

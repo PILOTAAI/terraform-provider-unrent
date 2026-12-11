@@ -1,0 +1,14 @@
+[Unit]
+Description=Verify both directions of the Unrent database VPN kernel route
+Requisite=unrent-db-vpn.service frr.service
+After=unrent-db-vpn.service frr.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=40
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_NETLINK AF_UNIX
+ExecStart=/usr/bin/python3 -I /usr/local/lib/unrent/verify-db-vpn-routes.py

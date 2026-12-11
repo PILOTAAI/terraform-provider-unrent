@@ -228,6 +228,9 @@ type memberModel struct {
 	Email    types.String `tfsdk:"email"`
 	Role     types.String `tfsdk:"role"`
 	Approver types.Bool   `tfsdk:"approver"`
+	Status   types.String `tfsdk:"status"`
+	// docs/members.md §3
+	Restricted types.Bool `tfsdk:"restricted"`
 }
 
 type membersModel struct {
@@ -245,6 +248,8 @@ func (d *membersDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 			"members": schema.ListNestedAttribute{Computed: true, NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
 				"id": schema.StringAttribute{Computed: true}, "name": schema.StringAttribute{Computed: true}, "email": schema.StringAttribute{Computed: true},
 				"role": schema.StringAttribute{Computed: true}, "approver": schema.BoolAttribute{Computed: true},
+				"status":     schema.StringAttribute{Computed: true, MarkdownDescription: "`active` or `suspended` (docs/members.md §2)."},
+				"restricted": schema.BoolAttribute{Computed: true, MarkdownDescription: "Sees and does nothing beyond their project roles and grants (docs/members.md §3)."},
 			}}},
 		},
 	}
@@ -253,11 +258,13 @@ func (d *membersDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 func (d *membersDataSource) Read(ctx context.Context, _ datasource.ReadRequest, resp *datasource.ReadResponse) {
 	var out struct {
 		Members []struct {
-			ID       string `json:"id"`
-			Name     string `json:"name"`
-			Email    string `json:"email"`
-			Role     string `json:"role"`
-			Approver bool   `json:"approver"`
+			ID         string `json:"id"`
+			Name       string `json:"name"`
+			Email      string `json:"email"`
+			Role       string `json:"role"`
+			Approver   bool   `json:"approver"`
+			Status     string `json:"status"`
+			Restricted bool   `json:"restricted"`
 		} `json:"members"`
 	}
 	if err := d.c.Get(ctx, client.OpListMembers, nil, nil, &out); err != nil {
@@ -266,7 +273,11 @@ func (d *membersDataSource) Read(ctx context.Context, _ datasource.ReadRequest, 
 	}
 	m := membersModel{Members: []memberModel{}}
 	for _, x := range out.Members {
-		m.Members = append(m.Members, memberModel{ID: types.StringValue(x.ID), Name: types.StringValue(x.Name), Email: types.StringValue(x.Email), Role: types.StringValue(x.Role), Approver: types.BoolValue(x.Approver)})
+		status := x.Status
+		if status == "" {
+			status = "active"
+		}
+		m.Members = append(m.Members, memberModel{ID: types.StringValue(x.ID), Name: types.StringValue(x.Name), Email: types.StringValue(x.Email), Role: types.StringValue(x.Role), Approver: types.BoolValue(x.Approver), Status: types.StringValue(status), Restricted: types.BoolValue(x.Restricted)})
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &m)...)
 }

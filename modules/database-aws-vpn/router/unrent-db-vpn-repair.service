@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore the reviewed Unrent database VPN firewall and BGP configuration
+Requisite=unrent-db-vpn.service frr.service
+After=unrent-db-vpn.service frr.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=120
+ExecStart=/usr/bin/systemctl reload unrent-db-vpn.service
+ExecStart=/usr/bin/systemctl reload frr.service
+ExecStart=/usr/bin/systemctl restart unrent-db-vpn-verify.service

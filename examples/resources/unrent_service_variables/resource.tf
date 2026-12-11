@@ -11,4 +11,6 @@ resource "unrent_service_variables" "web" {
   # Sealed to the service's server before it leaves this machine; bump secrets_version to send new values.
   secrets_wo      = { STRIPE_KEY = var.stripe_key }
   secrets_version = "2026-11-16"
+  # A secret in a secret manager (unrent_secret_source): the server fetches it at start.
+  references = { DB_PASSWORD = "ref+vault://secret/{env}/web#password" }
 }

@@ -29,7 +29,7 @@ output "production_environments" {
 
 ### Read-Only
 
-- `environments` (Attributes) 
+- `environments` (Attributes)
   - `environments.approvals` 
   - `environments.label` 
   - `environments.name` 
@@ -37,4 +37,3 @@ output "production_environments" {
   - `environments.project_id` 
   - `environments.protected` 
   - `environments.tier` 
-

@@ -27,7 +27,7 @@ jobs:
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     environment: release       # the GPG key; v* tags only (infra/github/terraform-provider.tf)
     permissions:
       contents: write          # create the GitHub release and upload its assets
@@ -77,8 +77,28 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
+      # The fake-API lifecycle tests run every resource through OpenTofu and skip without a CLI. The version and
+      # checksum are PILOTAAI/unrent's scripts/install-tofu.sh (TestReleaseWorkflowPinsTheMonorepoOpenTofu checks it).
+      - name: OpenTofu (pinned, checksum verified)
+        run: |
+          set -eu
+          version=1.13.9
+          sum=b34b327cc1ef07178207b6f2cd1f5276537d3e5b7be316500f6dac50d4c0a857
+          file="tofu_${version}_linux_amd64.tar.gz"
+          mkdir -p "$RUNNER_TEMP/tofu"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$file" "https://github.com/opentofu/opentofu/releases/download/v${version}/${file}"
+          echo "$sum  $RUNNER_TEMP/$file" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP/tofu" tofu
+          echo "TF_ACC_TERRAFORM_PATH=$RUNNER_TEMP/tofu/tofu" >> "$GITHUB_ENV"
+          echo "TF_ACC_PROVIDER_HOST=registry.opentofu.org" >> "$GITHUB_ENV"
       - name: Vet and test
-        run: go vet ./... && go test ./...
+        run: |
+          set -euo pipefail
+          go vet ./... && go test -v -timeout 45m ./... | tee "$RUNNER_TEMP/provider-test.log"
+          # The lifecycle tests must have run and passed, not been skipped for want of a CLI.
+          for t in TestProjectLifecycle TestServiceImageLifecycle TestEnvironmentLifecycle; do
+            grep -q -- "--- PASS: $t " "$RUNNER_TEMP/provider-test.log" || { echo "::error::$t did not pass (skipped or failed)"; exit 1; }
+          done
       - name: Import the signing key
         id: gpg
         uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd # v7.0.0

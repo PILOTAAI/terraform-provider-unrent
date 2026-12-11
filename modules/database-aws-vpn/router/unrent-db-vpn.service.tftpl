@@ -1,0 +1,28 @@
+[Unit]
+Description=Unrent database VPN router policy
+Requires=systemd-networkd.service
+After=systemd-networkd.service network-online.target nftables.service
+Wants=network-online.target
+Before=frr.service strongswan.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/unrent/vpn/router.nft
+ExecStart=/usr/bin/test -s /etc/swanctl/private/router-key.pem
+ExecStart=/usr/bin/test -s /etc/swanctl/x509/router.pem
+ExecStart=/usr/bin/test -s /etc/swanctl/x509ca/aws-vpn-ca.pem
+%{ if lan_backup == null ~}
+ExecStart=/usr/lib/systemd/systemd-networkd-wait-online --interface=unrentvpn1:degraded --interface=unrentvpn2:degraded --interface=${lan_interface}:degraded --timeout=45
+%{ else ~}
+ExecStart=/usr/lib/systemd/systemd-networkd-wait-online --interface=unrentvpn1:degraded --interface=unrentvpn2:degraded --timeout=45
+ExecStart=/usr/lib/systemd/systemd-networkd-wait-online --interface=${lan_interface}:degraded --interface=${lan_backup.interface}:degraded --any --timeout=45
+%{ endif ~}
+ExecStart=/usr/sbin/sysctl -w net.ipv4.ip_forward=1 net.ipv4.conf.all.rp_filter=2 net.ipv4.conf.default.rp_filter=2
+# Reapply just the generated firewall table as one nftables transaction.
+ExecReload=/usr/sbin/nft --check --file /etc/unrent/vpn/router.nft
+ExecReload=/usr/sbin/nft --file /etc/unrent/vpn/router.nft
+ExecStop=/usr/sbin/sysctl -w net.ipv4.ip_forward=0
+
+[Install]
+WantedBy=multi-user.target

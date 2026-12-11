@@ -36,6 +36,9 @@ type Client struct {
 	// Org is the organisation every token belongs to (org_…).
 	Org   string
 	Token string
+	// ChangeSet (cs_ and a ULID, NewChangeSet) is sent as Unrent-Change-Set with every request that is not a GET, so
+	// the jobs one run holds are approved together on one page (docs/terraform-v2.md §4). Empty: not sent.
+	ChangeSet string
 	// Refresh, when set, gets a new token after a 401 (a GitHub Actions token lasts ten minutes).
 	Refresh         func(ctx context.Context) (string, error)
 	HTTP            *http.Client
@@ -48,6 +51,11 @@ type Client struct {
 	// Now and Sleep are swappable in tests.
 	Now   func() time.Time
 	Sleep func(ctx context.Context, d time.Duration) error
+	// AcceptServerKeys and TrustUnattested are the provider's accept_server_keys and trust_unattested: the changed
+	// server keys (SHA256:… fingerprints) a person checked, and whether a key no server signed may be sealed to
+	// (internal/provider agent_trust.go, docs/agent-keys.md §8.1 in the Unrent repository).
+	AcceptServerKeys []string
+	TrustUnattested  bool
 }
 
 // Error is an answer of the API that is not a success.
@@ -55,6 +63,16 @@ type Error struct {
 	Op      string
 	Status  int
 	Message string
+	// File is set on a 409 managed_by_file: the fields an unrent.toml sets, which only the file (or override_file)
+	// may change (docs/config-file.md §3).
+	File *FileOwner
+}
+
+// FileOwner names the unrent.toml that owns fields, and which.
+type FileOwner struct {
+	Fields []string `json:"fields"`
+	Path   string   `json:"path"`
+	Commit string   `json:"commit"`
 }
 
 func (e *Error) Error() string {
@@ -77,18 +95,20 @@ type JobRef struct {
 
 // Approval is a 202 approval_required answer: the job waits for a person's passkey in the console.
 type Approval struct {
-	Status       string   `json:"status"`
-	JobID        string   `json:"job_id"`
-	DeploymentID string   `json:"deployment_id,omitempty"`
-	Kind         string   `json:"kind"`
-	Class        string   `json:"class"`
-	Resource     string   `json:"resource"`
-	ExpiresAt    string   `json:"expires_at"`
-	Digest       string   `json:"digest"`
-	ApproveURL   string   `json:"approve_url"`
-	Message      string   `json:"message"`
-	Jobs         []JobRef `json:"jobs"`
-	Approvals    struct {
+	Status       string `json:"status"`
+	JobID        string `json:"job_id"`
+	DeploymentID string `json:"deployment_id,omitempty"`
+	Kind         string `json:"kind"`
+	Class        string `json:"class"`
+	Resource     string `json:"resource"`
+	ExpiresAt    string `json:"expires_at"`
+	Digest       string `json:"digest"`
+	ApproveURL   string `json:"approve_url"`
+	// ChangeSet is set when the job joined the run's change set: ApproveURL is then the set's page.
+	ChangeSet string   `json:"change_set,omitempty"`
+	Message   string   `json:"message"`
+	Jobs      []JobRef `json:"jobs"`
+	Approvals struct {
 		Required int `json:"required"`
 	} `json:"approvals"`
 }
@@ -113,6 +133,10 @@ type ApprovalError struct {
 
 func (e *ApprovalError) Error() string {
 	a := e.Approval
+	if a.ChangeSet != "" {
+		return fmt.Sprintf("%s (%s %s) needs %d approver passkey(s): %s. Approve it at %s, the page of this run's change set %s where one passkey approves its jobs together (this job's digest is %s; it expires at %s), then run apply again.",
+			a.Kind, a.Class, a.Resource, max(a.Approvals.Required, 1), e.Reason, a.ApproveURL, a.ChangeSet, a.Digest, a.ExpiresAt)
+	}
 	return fmt.Sprintf("%s (%s %s) needs %d approver passkey(s): %s. Approve it at %s (the passkey signs digest %s; the job expires at %s), then run apply again.",
 		a.Kind, a.Class, a.Resource, max(a.Approvals.Required, 1), e.Reason, a.ApproveURL, a.Digest, a.ExpiresAt)
 }
@@ -198,6 +222,12 @@ func (c *Client) URL(op Operation, p Params, q url.Values) (string, error) {
 	return b.String(), nil
 }
 
+// NoRedirects refuses every redirect (security audit): the API never redirects, and a redirect would carry the
+// bearer token to wherever it points on the same host, over plain HTTP too.
+func NoRedirects(*http.Request, []*http.Request) error {
+	return errors.New("unrent: the API answered with a redirect; refusing to follow it with the token")
+}
+
 // raw sends one request: 429 waits Retry-After (three times), a GET is retried on 5xx and network errors, a 401
 // refreshes the token once when it can. The body is returned with the status whatever it is.
 func (c *Client) raw(ctx context.Context, op Operation, p Params, q url.Values, body any) (int, []byte, error) {
@@ -210,10 +240,12 @@ func (c *Client) raw(ctx context.Context, op Operation, p Params, q url.Values, 
 		if payload, err = json.Marshal(body); err != nil {
 			return 0, nil, err
 		}
+	} else if op.Method != http.MethodGet {
+		payload = []byte(`{}`)
 	}
 	h := c.HTTP
 	if h == nil {
-		h = &http.Client{Timeout: 60 * time.Second}
+		h = &http.Client{Timeout: 60 * time.Second, CheckRedirect: NoRedirects}
 	}
 	refreshed := false
 	for attempt := 0; ; attempt++ {
@@ -221,11 +253,14 @@ func (c *Client) raw(ctx context.Context, op Operation, p Params, q url.Values, 
 		if err != nil {
 			return 0, nil, err
 		}
-		if body != nil {
+		if len(payload) != 0 {
 			req.Header.Set("Content-Type", "application/json")
 		}
 		req.Header.Set("Accept", "application/json")
 		req.Header.Set("Authorization", "Bearer "+c.Token)
+		if c.ChangeSet != "" && op.Method != http.MethodGet {
+			req.Header.Set(ChangeSetHeader, c.ChangeSet)
+		}
 		if c.UserAgent != "" {
 			req.Header.Set("User-Agent", c.UserAgent)
 		}
@@ -275,21 +310,34 @@ func (c *Client) raw(ctx context.Context, op Operation, p Params, q url.Values, 
 
 func apiError(op Operation, status int, b []byte) error {
 	var e struct {
-		Error  string `json:"error"`
-		Detail string `json:"detail"`
+		Error   string   `json:"error"`
+		Detail  string   `json:"detail"`
+		Message string   `json:"message"`
+		Fields  []string `json:"fields"`
+		File    *struct {
+			Path   string `json:"path"`
+			Commit string `json:"commit"`
+		} `json:"file"`
 	}
 	msg := strings.TrimSpace(string(b))
 	if json.Unmarshal(b, &e) == nil && e.Error != "" {
 		msg = e.Error
-		// A conflict's code comes with why (P21: a sandbox server that runs production names it).
+		// A conflict's code comes with why (P21: a sandbox server that runs production names it). Org DO modules
+		// say it in message (docs/egress-addresses.md: egress_change_pending, agent_outdated, a refused address).
 		if e.Detail != "" {
 			msg += ": " + e.Detail
+		} else if e.Message != "" {
+			msg += ": " + e.Message
 		}
 	}
 	if len(msg) > 500 {
 		msg = msg[:500]
 	}
-	return &Error{Op: op.ID, Status: status, Message: msg}
+	out := &Error{Op: op.ID, Status: status, Message: msg}
+	if status == 409 && e.Error == "managed_by_file" && e.File != nil {
+		out.File = &FileOwner{Fields: e.Fields, Path: e.File.Path, Commit: e.File.Commit}
+	}
+	return out
 }
 
 // Get calls a read operation and decodes its answer into out.
@@ -312,7 +360,12 @@ func (c *Client) Get(ctx context.Context, op Operation, p Params, q url.Values, 
 // answer body is not decoded); refused or expired, an ApprovalError. Otherwise the answer is decoded into out and
 // the approval is nil.
 func (c *Client) Do(ctx context.Context, op Operation, p Params, body any, out any) (*Approval, error) {
-	status, b, err := c.raw(ctx, op, p, nil, body)
+	return c.DoQuery(ctx, op, p, nil, body, out)
+}
+
+// DoQuery is Do with a query string (e.g. a DELETE's ?override_file=true).
+func (c *Client) DoQuery(ctx context.Context, op Operation, p Params, q url.Values, body any, out any) (*Approval, error) {
+	status, b, err := c.raw(ctx, op, p, q, body)
 	if err != nil {
 		return nil, err
 	}
@@ -379,7 +432,12 @@ func (c *Client) job(ctx context.Context, id string) (*Job, error) {
 
 func (c *Client) awaitApproval(ctx context.Context, a *Approval) error {
 	timeout := c.ApprovalTimeout
-	c.log(ctx, "%s %s needs approval: open %s and approve it with your passkey (digest %s); waiting up to %s", a.Kind, a.Resource, a.ApproveURL, a.Digest, timeout)
+	if a.ChangeSet != "" {
+		// docs/terraform-v2.md §4: every held job of this run points at the same page.
+		c.log(ctx, "%s %s needs approval: open %s, where one passkey approves this run's held jobs together (change set %s; this job's digest %s); waiting up to %s", a.Kind, a.Resource, a.ApproveURL, a.ChangeSet, a.Digest, timeout)
+	} else {
+		c.log(ctx, "%s %s needs approval: open %s and approve it with your passkey (digest %s); waiting up to %s", a.Kind, a.Resource, a.ApproveURL, a.Digest, timeout)
+	}
 	if timeout <= 0 {
 		return &ApprovalError{Approval: *a, Reason: "not approved yet (approval_timeout is 0: the provider does not wait)"}
 	}

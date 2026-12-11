@@ -11,6 +11,8 @@ terraform {
 # A personal token with the read, deploy and manage scopes (Settings → API tokens), from UNRENT_TOKEN.
 provider "unrent" {
   approval_timeout = "15m" # how long to wait for a passkey approval in the console
+  # A server's signing key that changed (a key rotation, a new enrollment), once checked with whoever runs it:
+  # accept_server_keys = ["SHA256:…"]
 }
 
 data "unrent_servers" "web" {

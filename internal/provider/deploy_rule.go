@@ -162,8 +162,8 @@ func shorthandRule(r *repositoryModel) *deployRuleModel {
 	return &deployRuleModel{Trigger: types.StringValue(trigger), BranchesInclude: inc}
 }
 
-func putDeployRule(ctx context.Context, c *client.Client, env, name string, m *deployRuleModel) error {
-	_, err := c.Do(ctx, client.OpSetDeployRule, client.Params{"env": env, "name": name}, map[string]any{"rule": ruleBody(m)}, nil)
+func putDeployRule(ctx context.Context, c *client.Client, env, name string, m *deployRuleModel, override bool) error {
+	_, err := c.Do(ctx, client.OpSetDeployRule, client.Params{"env": env, "name": name}, withOverride(map[string]any{"rule": ruleBody(m)}, override), nil)
 	return err
 }
 

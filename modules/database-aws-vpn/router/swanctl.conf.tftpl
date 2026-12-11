@@ -1,0 +1,34 @@
+connections {
+%{ for tunnel in tunnels ~}
+  ${tunnel.name} {
+    version = 2
+    remote_addrs = ${tunnel.endpoint}
+    proposals = aes256-sha256-ecp256
+    encap = yes
+    mobike = no
+    dpd_delay = 10s
+    keyingtries = 0
+    local {
+      auth = pubkey
+      id = ${startswith(customer_certificate_id, "CN=") ? customer_certificate_id : "@${customer_certificate_id}"}
+      certs = router.pem
+    }
+    remote {
+      auth = pubkey
+      id = CN=${tunnel.remote_id}
+      cacerts = aws-vpn-ca.pem
+    }
+    children {
+      ${tunnel.name} {
+        local_ts = 0.0.0.0/0
+        remote_ts = 0.0.0.0/0
+        if_id_in = ${tunnel.xfrm_id}
+        if_id_out = ${tunnel.xfrm_id}
+        esp_proposals = aes256-sha256-ecp256
+        start_action = trap|start
+        dpd_action = restart
+      }
+    }
+  }
+%{ endfor ~}
+}

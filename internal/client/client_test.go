@@ -88,6 +88,22 @@ func TestURLEscapesEveryParameterAndFillsTheOrg(t *testing.T) {
 	}
 }
 
+func TestOmittedMutationSendsAnEmptyJSONObject(t *testing.T) {
+	f, c := newFake(t)
+	f.routes["DELETE "+org+"/environments/preview"] = func(w http.ResponseWriter, r *http.Request, body map[string]any) {
+		if got := r.Header.Get("Content-Type"); got != "application/json" {
+			t.Errorf("Content-Type = %q, want application/json", got)
+		}
+		if body == nil || len(body) != 0 || r.ContentLength != 2 {
+			t.Errorf("body = %#v, length = %d; want {}", body, r.ContentLength)
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}
+	if _, err := c.Do(context.Background(), OpDeleteEnvironment, Params{"env": "preview"}, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestApprovalRequiredIsWaitedForUntilAPersonApproves(t *testing.T) {
 	f, c := newFake(t)
 	var logs []string
@@ -176,6 +192,11 @@ func TestJobsAndErrors(t *testing.T) {
 	if _, err := c.Do(context.Background(), OpSetSandboxSettings, nil, map[string]any{"servers": []string{"agt_x"}}, nil); err == nil || !strings.Contains(err.Error(), "409 server: agt_x: it runs production") {
 		t.Fatalf("%v", err)
 	}
+	// docs/egress-addresses.md: Org DO modules say why in message (egress_change_pending, agent_outdated): kept too.
+	f.routes["PUT "+org+"/services/production/mailer/egress/agt_x"] = reply(409, map[string]any{"error": "egress_change_pending", "message": "A change of this outbound address is already waiting for approval or running", "job_id": job})
+	if _, err := c.Do(context.Background(), OpSetNetworkServiceEgress, Params{"env": "production", "name": "mailer", "agent": "agt_x"}, map[string]any{}, nil); err == nil || !strings.Contains(err.Error(), "409 egress_change_pending: A change of this outbound address is already waiting") {
+		t.Fatalf("%v", err)
+	}
 	// A job that is not final within job_timeout is an error, not a hang.
 	f.routes["GET "+org+"/jobs/"+job] = reply(200, map[string]any{"job_id": job, "kind": "cron.upsert", "state": "delivered", "finished": false})
 	if err := c.WaitJobs(context.Background(), []string{job}); err == nil || !strings.Contains(err.Error(), "job_timeout") {
@@ -255,11 +276,86 @@ func TestOperationsMatchTheOpenAPIDocument(t *testing.T) {
 	}
 	for _, op := range AllOperations {
 		if op.Method == http.MethodDelete || op.Method == http.MethodPut || op.Method == http.MethodPatch || op.Method == http.MethodPost {
-			// Reading logs, and WP2.14's routing test and unrent.toml checks, are POSTs that change nothing.
-			readOnly := strings.Contains(op.ID, "Logs") || op.ID == "routingTest" || op.ID == "diffConfigFile" || op.ID == "validateConfigFile"
+			// Reading logs, and WP2.14's routing test and unrent.toml checks and plans, are POSTs that change nothing.
+			readOnly := strings.Contains(op.ID, "Logs") || op.ID == "routingTest" || op.ID == "diffConfigFile" || op.ID == "validateConfigFile" || op.ID == "planConfigFile"
 			if op.Scope == "read" && !readOnly {
 				t.Errorf("%s changes something with the read scope", op.ID)
 			}
 		}
+	}
+}
+
+// NV-28: the provider seals a value with its purpose, in the agent's format (agent/internal/secrets/bind.go), so a
+// server opens it only for that organisation, environment, kind and name.
+func TestNV28SealBoundCarriesItsPurpose(t *testing.T) {
+	id, _ := age.GenerateX25519Identity()
+	sealed, err := SealBound(id.Recipient().String(), Binding{Org: "org_tf", Env: "production", Kind: "app.secret", Name: "API_KEY"}, "s3cr3t")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := age.Decrypt(armor.NewReader(strings.NewReader(sealed)), id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b bytes.Buffer
+	_, _ = io.Copy(&b, r)
+	if b.String() != `{"unrent":"unrent.seal/v1","org":"org_tf","env":"production","kind":"app.secret","name":"API_KEY","value":"s3cr3t"}` {
+		t.Fatalf("opened %q", b.String())
+	}
+	cred, _ := SealBound(id.Recipient().String(), Binding{Org: "org_tf", Env: "production", Kind: "git.credential", Name: "token", Host: "git.example.com", User: "deploy"}, "tok")
+	r, _ = age.Decrypt(armor.NewReader(strings.NewReader(cred)), id)
+	b.Reset()
+	_, _ = io.Copy(&b, r)
+	if !strings.Contains(b.String(), `"host":"git.example.com","user":"deploy","value":"tok"`) {
+		t.Fatalf("credential %q", b.String())
+	}
+	if _, err := SealBound(id.Recipient().String(), Binding{Kind: "app.secret", Name: "X"}, "v"); err == nil {
+		t.Fatal("sealed without an organisation")
+	}
+}
+
+// P22 A5 (docs/terraform-v2.md): a 409 managed_by_file is typed, with the fields and the file, so the provider can
+// say what to do instead of showing the raw answer.
+func TestManagedByFileIsTyped(t *testing.T) {
+	f, c := newFake(t)
+	f.routes["PUT "+org+"/services/production/web/spec"] = reply(409, map[string]any{
+		"error": "managed_by_file", "fields": []string{"port", "memory_mb"},
+		"file":   map[string]any{"path": "unrent.toml", "commit": "0123456789abcdef0123456789abcdef01234567", "env": "production", "service": "web"},
+		"detail": "set by unrent.toml @ 0123456789ab: change the file, or send override_file: true",
+	})
+	_, err := c.Do(context.Background(), OpSetServiceSpec, Params{"env": "production", "name": "web"}, map[string]any{"port": 9090}, nil)
+	var e *Error
+	if !errors.As(err, &e) || e.Status != 409 || e.File == nil {
+		t.Fatalf("not a typed managed_by_file error: %#v", err)
+	}
+	if e.File.Path != "unrent.toml" || e.File.Commit != "0123456789abcdef0123456789abcdef01234567" || strings.Join(e.File.Fields, ",") != "port,memory_mb" {
+		t.Fatalf("file %+v", e.File)
+	}
+	// Any other 409 has no file.
+	f.routes["DELETE "+org+"/environments/staging"] = reply(409, map[string]any{"error": "not_empty", "detail": "holds web"})
+	_, err = c.Do(context.Background(), OpDeleteEnvironment, Params{"env": "staging"}, nil, nil)
+	if !errors.As(err, &e) || e.File != nil {
+		t.Fatalf("other 409: %#v", err)
+	}
+}
+
+// Security audit: a redirect is never followed with the token (the API never redirects).
+func TestNoRedirectCarriesTheToken(t *testing.T) {
+	var leaked bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/elsewhere" {
+			leaked = r.Header.Get("Authorization") != ""
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		http.Redirect(w, r, "/elsewhere", http.StatusFound)
+	}))
+	defer srv.Close()
+	c := &Client{API: srv.URL, Token: "secret-token"}
+	if _, err := c.Me(context.Background()); err == nil {
+		t.Fatal("a redirect was followed")
+	}
+	if leaked {
+		t.Fatal("the token reached the redirect target")
 	}
 }

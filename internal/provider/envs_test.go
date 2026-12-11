@@ -82,15 +82,8 @@ func TestProtectionBodyAndBack(t *testing.T) {
 func TestLayerSecretsSealedPerEnvironment(t *testing.T) {
 	staging, _ := age.GenerateX25519Identity()
 	rc := staging.Recipient().String()
-	l := &layerAPI{}
-	l.Environments = append(l.Environments, struct {
-		Env       string  `json:"env"`
-		Recipient *string `json:"recipient"`
-	}{Env: "staging", Recipient: &rc}, struct {
-		Env       string  `json:"env"`
-		Recipient *string `json:"recipient"`
-	}{Env: "production"})
-	b, err := sealedBody("project", l, "dsn-canary")
+	l := &layerAPI{Environments: []layerEnvAPI{{Env: "staging", Recipient: &rc}, {Env: "production"}}}
+	b, err := sealedBody("project", l, "org_tf", "", "DSN", "dsn-canary")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,13 +95,31 @@ func TestLayerSecretsSealedPerEnvironment(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v, _ := io.ReadAll(r); string(v) != "dsn-canary" {
+	// NV-28: bound to the organisation, staging (the environment it was sealed for) and the name.
+	if v, _ := io.ReadAll(r); string(v) != `{"unrent":"unrent.seal/v1","org":"org_tf","env":"staging","kind":"app.secret","name":"DSN","value":"dsn-canary"}` {
 		t.Fatalf("opened %q", v)
 	}
-	if _, err := sealedBody("environment", &layerAPI{}, "x"); err == nil {
+	if _, err := sealedBody("environment", &layerAPI{}, "org_tf", "staging", "X", "x"); err == nil {
 		t.Fatal("an environment without a key must refuse to seal")
 	}
-	if _, err := sealedBody("project", &layerAPI{}, "x"); err == nil {
+	if _, err := sealedBody("project", &layerAPI{}, "org_tf", "", "X", "x"); err == nil {
 		t.Fatal("a project without keys must refuse to seal")
 	}
+}
+
+// sealedFor is what a server opens from a value the provider sealed for one purpose (security NV-28,
+// client.SealBound): the envelope binding it to the organisation, environment ("" for an org-wide kind), kind and name.
+func sealedFor(org, env, kind, name, value string) string {
+	b, err := json.Marshal(struct {
+		Format string `json:"unrent"`
+		Org    string `json:"org"`
+		Env    string `json:"env"`
+		Kind   string `json:"kind"`
+		Name   string `json:"name"`
+		Value  string `json:"value"`
+	}{"unrent.seal/v1", org, env, kind, name, value})
+	if err != nil {
+		panic(err)
+	}
+	return string(b)
 }

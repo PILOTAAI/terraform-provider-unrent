@@ -38,11 +38,11 @@ func TestEveryResourceAndDataSourceTheRoadmapLists(t *testing.T) {
 	}
 	sort.Strings(res)
 	sort.Strings(ds)
-	want := "unrent_branch_environments unrent_cron unrent_database unrent_database_link unrent_domain unrent_environment unrent_environment_protection unrent_environment_template unrent_notification_channel unrent_project unrent_project_role unrent_sandbox_settings unrent_service unrent_service_variables unrent_status_component unrent_status_page unrent_storage_target unrent_variables"
+	want := "unrent_access_grant unrent_acme_delegation unrent_ai_budget unrent_ai_provider unrent_alert_mute unrent_alert_webhook unrent_autopilot unrent_backup_encryption unrent_branch_environment_limit unrent_branch_environments unrent_byok_signer unrent_ci_link unrent_cloud_connection unrent_cloud_connection_verification unrent_code_finding_decision unrent_compliance_change_gate unrent_compliance_code_gate unrent_compliance_control unrent_compliance_exception unrent_compliance_residency unrent_compliance_settings unrent_cron unrent_customer_vex_submission unrent_database unrent_database_import unrent_database_link unrent_database_migration_draft unrent_database_pooler unrent_database_volume_growth unrent_database_zonal_growth_request unrent_deployment_reconciliation unrent_dns_connection unrent_domain unrent_domain_rules unrent_enrollment_token unrent_environment unrent_environment_migration_review unrent_environment_protection unrent_environment_template unrent_ingress unrent_invitation unrent_log_drain unrent_log_settings unrent_member unrent_mesh unrent_notification_channel unrent_offsite_target unrent_passkey_revocation unrent_policy unrent_port unrent_postgres_ha unrent_postgres_ha_link unrent_postgres_ha_router_repair unrent_preview_limits unrent_preview_settings unrent_project unrent_project_role unrent_registry_credential unrent_registry_host unrent_release_decision_evaluation unrent_release_observation unrent_release_rehearsal unrent_release_rehearsal_schedule unrent_sandbox_settings unrent_scan_gate unrent_sealed_value unrent_secret_source unrent_server unrent_server_settings unrent_server_update_policy unrent_service unrent_service_base_spec unrent_service_build unrent_service_egress unrent_service_rules unrent_service_variables unrent_service_volumes unrent_sso unrent_sso_connection unrent_status_component unrent_status_domain unrent_status_maintenance unrent_status_page unrent_status_webhook unrent_storage_target unrent_template_stack unrent_tunnel unrent_variables unrent_volume"
 	if strings.Join(res, " ") != want {
 		t.Fatalf("resources: %v", res)
 	}
-	if strings.Join(ds, " ") != "unrent_environments unrent_members unrent_project unrent_releases unrent_sandboxes unrent_servers" {
+	if strings.Join(ds, " ") != "unrent_cloud_inventory unrent_customer_vex unrent_database_connection_reconciliation unrent_database_control_plane unrent_database_control_record unrent_database_ha_placement unrent_database_migration_cutover unrent_database_provider_volume_growth unrent_database_replica unrent_database_residency_evaluation unrent_database_route_change unrent_database_volume unrent_databases unrent_deployments unrent_environment_migration unrent_environment_templates unrent_environments unrent_member_access unrent_members unrent_postgres_failback unrent_project unrent_release_activations unrent_releases unrent_sandbox unrent_sandboxes unrent_servers unrent_service_config unrent_services unrent_shared_config_link unrent_source_connection unrent_source_sarif unrent_template unrent_templates" {
 		t.Fatalf("data sources: %v", ds)
 	}
 }
@@ -65,6 +65,14 @@ func TestSecretsAreWriteOnly(t *testing.T) {
 				} else if a.WriteOnly {
 					t.Errorf("%s.%s is write-only but not named *_wo", name, n)
 				}
+				// P22 gaps: enrollment-token: the one secret kept in the state by design (one use within 15 minutes, the
+				// join held for an admin's passkey; docs/terraform.md), and it must be sensitive.
+				if stateSecretByDesign[name+"."+n] {
+					if !a.Sensitive {
+						t.Errorf("%s.%s is kept in the state by design and must be sensitive", name, n)
+					}
+					continue
+				}
 				for _, bad := range []string{"password", "secret_value", "token", "access_key", "private_key"} {
 					if strings.Contains(a.Name, bad) && !a.WriteOnly {
 						t.Errorf("%s.%s looks like a secret but is stored in the state", name, n)
@@ -77,12 +85,17 @@ func TestSecretsAreWriteOnly(t *testing.T) {
 		}
 		walk("", s.Block.Attributes)
 	}
-	if found != 6 {
-		t.Fatalf("expected 6 write-only attributes (service token, service variables' secrets, two storage keys, channel settings, WP2.14 layered variables' secrets), found %d", found)
+	if found != 27 { // P22 gaps: seal-enroll plus the status webhook's URL and signing secret; unrent_database_import.password_wo
+		t.Fatalf("expected 27 write-only attributes (every write-only secret attribute of the provider; see docs/terraform.md §3), found %d", found)
 	}
 	if !resp.Provider.Block.Attributes[indexOf(resp.Provider.Block.Attributes, "token")].Sensitive {
 		t.Fatal("the provider token must be sensitive")
 	}
+}
+
+// stateSecretByDesign (P22 gaps: enrollment-token): secret attributes stored in the state on purpose, each sensitive.
+var stateSecretByDesign = map[string]bool{
+	"unrent_enrollment_token.token": true,
 }
 
 func indexOf(attrs []*tfprotov6.SchemaAttribute, name string) int {

@@ -1,0 +1,33 @@
+frr defaults traditional
+service integrated-vtysh-config
+!
+ip prefix-list aws-host seq 10 permit ${permitted_import_cidr}
+ip prefix-list site-host seq 10 permit ${permitted_export_cidr}
+!
+ip route ${permitted_export_cidr} ${lan_next_hop == null ? "" : "${lan_next_hop} "}${lan_interface}
+%{ if lan_backup != null ~}
+ip route ${permitted_export_cidr} ${lan_backup.next_hop} ${lan_backup.interface} 200
+%{ endif ~}
+ip route ${permitted_import_cidr} Null0 254
+!
+router bgp ${customer_asn}
+ bgp router-id ${tunnels[0].customer_inside}
+ bgp ebgp-requires-policy
+ bgp network import-check
+ no bgp default ipv4-unicast
+%{ for tunnel in tunnels ~}
+ neighbor ${tunnel.aws_inside} remote-as ${aws_asn}
+ neighbor ${tunnel.aws_inside} update-source ${tunnel.customer_inside}
+ neighbor ${tunnel.aws_inside} timers 10 30
+%{ endfor ~}
+ !
+ address-family ipv4 unicast
+  network ${permitted_export_cidr}
+%{ for tunnel in tunnels ~}
+  neighbor ${tunnel.aws_inside} activate
+  neighbor ${tunnel.aws_inside} prefix-list aws-host in
+  neighbor ${tunnel.aws_inside} prefix-list site-host out
+  neighbor ${tunnel.aws_inside} maximum-prefix 1
+%{ endfor ~}
+ exit-address-family
+!

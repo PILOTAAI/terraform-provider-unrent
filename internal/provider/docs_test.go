@@ -39,3 +39,32 @@ func TestRegistryDocsAreCurrent(t *testing.T) {
 		t.Error("write-only attributes must say so in the docs")
 	}
 }
+
+// P22 phase A (docs/terraform-v2.md): every resource documents how to import it, and every resource and data source
+// has an example, so each registry page shows real HCL.
+func TestEveryTypeHasAnExampleAndResourcesAnImport(t *testing.T) {
+	ex, err := Examples("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	docs, err := RegistryDocs(ex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for p, body := range docs {
+		if p == "docs/index.md" || strings.HasPrefix(p, "docs/guides/") { // P22 F: guides are not types
+			continue
+		}
+		n++
+		if !strings.Contains(body, "## Example Usage") {
+			t.Errorf("%s has no example: add examples/<kind>/<type>/<kind>.tf", p)
+		}
+		if strings.HasPrefix(p, "docs/resources/") && !strings.Contains(body, "## Import") {
+			t.Errorf("%s has no Import section: add its import id to importFormat", p)
+		}
+	}
+	if n < 24 {
+		t.Errorf("only %d resource and data source pages", n)
+	}
+}

@@ -208,9 +208,14 @@ func (r *environmentResource) Create(ctx context.Context, req resource.CreateReq
 		fail(&resp.Diagnostics, "Creating the environment failed", err)
 		return
 	}
-	// A production tier waits for an admin's passkey (202): the state keeps what runs, so the next plan asks again.
+	// A production tier waits for an admin's passkey (202): a warning with the page. The state records the planned tier
+	// (Terraform requires the planned value); the next refresh reads the tier that runs, so the next plan asks again.
+	planned := m.Tier
 	pendingTier(&resp.Diagnostics, &e)
 	r.set(&m, &e)
+	if e.PendingTier != nil {
+		m.Tier = planned
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &m)...)
 }
 
@@ -256,11 +261,14 @@ func (r *environmentResource) Update(ctx context.Context, req resource.UpdateReq
 		fail(&resp.Diagnostics, "Changing the environment failed", err)
 		return
 	}
+	// Not yet confirmed: a warning with the page; as at create, the state records the planned tier and the next refresh
+	// reads the tier that runs, so the next plan asks again until an admin confirms.
+	planned := m.Tier
 	pendingTier(&resp.Diagnostics, &e)
-	if e.PendingTier != nil {
-		e.Tier = cur.Tier // not yet: the state keeps what runs, so the next plan asks again
-	}
 	r.set(&m, &e)
+	if e.PendingTier != nil {
+		m.Tier = planned
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &m)...)
 }
 
